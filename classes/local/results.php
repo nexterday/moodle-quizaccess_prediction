@@ -91,21 +91,71 @@ final class results {
     }
 
     /**
+     * The results of the sections for many attempts, with a single query.
+     *
+     * @param int $quizid
+     * @param int[] $usageids
+     * @return array percent by id of the section and id of the question usage
+     */
+    public static function of_sections_in_class(int $quizid, array $usageids): array {
+        $marks = (new \question_engine_data_mapper())->load_questions_usages_latest_steps(
+            new \qubaid_list($usageids),
+            null,
+            'qas.id, qa.questionusageid, qa.slot, qa.maxmark, qas.fraction'
+        );
+        $sums = [];
+        foreach ($marks as $mark) {
+            $sums[$mark->questionusageid][] = [(int)$mark->slot, $mark->fraction * $mark->maxmark, (float)$mark->maxmark];
+        }
+        $first = self::first_slots($quizid);
+        $results = [];
+        foreach ($sums as $usageid => $rows) {
+            foreach (self::by_section($first, $rows) as $section => $percent) {
+                $results[$section][$usageid] = $percent;
+            }
+        }
+        return $results;
+    }
+
+    /**
      * The results of the sections of an attempt. Ask only after visible() has returned something.
      *
      * @param quiz_attempt $attemptobj
      * @return float[] percent by id of the section
      */
     public static function of_sections(quiz_attempt $attemptobj): array {
-        global $DB;
-        $first = $DB->get_records_menu('quiz_sections', ['quizid' => $attemptobj->get_quizid()], 'firstslot', 'id, firstslot');
-        $sums = [];
+        $rows = [];
         foreach ($attemptobj->get_slots() as $slot) {
+            $question = $attemptobj->get_question_attempt($slot);
+            $rows[] = [(int)$slot, (float)$question->get_mark(), (float)$question->get_max_mark()];
+        }
+        return self::by_section(self::first_slots($attemptobj->get_quizid()), $rows);
+    }
+
+    /**
+     * Where the sections of a quiz begin.
+     *
+     * @param int $quizid
+     * @return int[] first slot by id of the section, in order
+     */
+    private static function first_slots(int $quizid): array {
+        global $DB;
+        return $DB->get_records_menu('quiz_sections', ['quizid' => $quizid], 'firstslot', 'id, firstslot');
+    }
+
+    /**
+     * Adds up the marks of the questions in each section.
+     *
+     * @param int[] $first first slot by id of the section, in order
+     * @param array[] $rows slot, mark and highest mark of each question
+     * @return float[] percent by id of the section
+     */
+    private static function by_section(array $first, array $rows): array {
+        $sums = [];
+        foreach ($rows as [$slot, $mark, $max]) {
             // The last section that begins at or before the question.
             $section = array_key_last(array_filter($first, fn($start) => $start <= $slot));
-            $mark = $attemptobj->get_question_attempt($slot);
-            $sums[$section][0] = ($sums[$section][0] ?? 0) + (float)$mark->get_mark();
-            $sums[$section][1] = ($sums[$section][1] ?? 0) + (float)$mark->get_max_mark();
+            $sums[$section] = [($sums[$section][0] ?? 0) + $mark, ($sums[$section][1] ?? 0) + $max];
         }
         $sums = array_filter($sums, fn($sum) => $sum[1] > 0);
         return array_map(fn($sum) => max(0.0, min(100.0, $sum[0] / $sum[1] * 100)), $sums);

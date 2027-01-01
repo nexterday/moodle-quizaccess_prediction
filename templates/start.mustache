@@ -25,12 +25,13 @@
     @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
 
     Context variables required for this template:
-    * optional - whether the quiz opens without an answer
+    * intro - who sees the answers
+* optional - whether the quiz opens without an answer
     * hasnotes, notes - own notes from earlier: text (HTML, already escaped), quiz, date
     * ruler - see the template of that name, or nothing if there is no value to choose
 
     Example context (json):
-    {"optional": false, "hasnotes": true, "notes": [{"text": "Solve two old exams first.", "quiz": "Week 2", "date": "3 March"}], "ruler": false}
+    {"intro": "Only you see what you enter.", "optional": false, "hasnotes": true, "notes": [{"text": "Solve two old exams first.", "quiz": "Week 2", "date": "3 March"}], "ruler": false}
 }}
 {{#hasnotes}}
     <div class="prediction-notes mb-3">
@@ -43,7 +44,7 @@
         {{/notes}}
     </div>
 {{/hasnotes}}
-<p class="prediction-start">{{#str}}startintro, quizaccess_prediction{{/str}}{{#optional}} {{#str}}startoptional, quizaccess_prediction{{/str}}{{/optional}}</p>
+<p class="prediction-start">{{intro}}{{#optional}} {{#str}}startoptional, quizaccess_prediction{{/str}}{{/optional}}</p>
 {{#ruler}}
     {{> quizaccess_prediction/ruler }}
 {{/ruler}}

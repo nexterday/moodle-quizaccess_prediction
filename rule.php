@@ -19,8 +19,10 @@ use mod_quiz\form\preflight_check_form;
 use mod_quiz\local\access_rule_base;
 use mod_quiz\quiz_attempt;
 use mod_quiz\quiz_settings;
+use quizaccess_prediction\local\access;
 use quizaccess_prediction\local\answer;
 use quizaccess_prediction\local\entries;
+use quizaccess_prediction\local\history;
 use quizaccess_prediction\local\presets;
 use quizaccess_prediction\local\settings;
 use quizaccess_prediction\local\settings_form;
@@ -75,7 +77,7 @@ class quizaccess_prediction extends access_rule_base {
         global $USER;
         // Core calls this without the data of the form, and also when only another rule had asked something.
         if ($this->answer) {
-            entries::wait((int)$this->quiz->id, (int)$USER->id, $this->answer);
+            entries::wait((int)$this->quiz->id, (int)$USER->id, $this->answer, $this->form()->audience());
             $this->answer = null;
         }
     }
@@ -92,7 +94,17 @@ class quizaccess_prediction extends access_rule_base {
         $params = ['quiz' => $this->quiz->id, 'userid' => $USER->id, 'submitted' => quiz_attempt::SUBMITTED,
             'finished' => quiz_attempt::FINISHED];
         $attempts = $DB->get_records_sql($sql, $params, 0, 1);
-        return $attempts ? [self::compare_link((int)array_key_first($attempts))] : [];
+        $links = $attempts ? [self::compare_link((int)array_key_first($attempts))] : [];
+        if ($attempts || history::exists((int)$this->quiz->course)) {
+            $links[] = self::link('history', ['id' => $this->quiz->course], 'historyheading');
+        }
+        $context = $this->quizobj->get_context();
+        if (access::can_report($context)) {
+            $links[] = self::link('report', ['id' => $context->instanceid], 'reportheading');
+        } else if (has_capability('quizaccess/prediction:exempt', $context)) {
+            $links[] = self::link('exempt', ['id' => $context->instanceid], 'exemptheading');
+        }
+        return $links;
     }
 
     #[\Override]
@@ -115,8 +127,20 @@ class quizaccess_prediction extends access_rule_base {
      * @return string HTML
      */
     private static function compare_link(int $attemptid): string {
-        $url = new moodle_url('/mod/quiz/accessrule/prediction/compare.php', ['attempt' => $attemptid]);
-        return html_writer::link($url, get_string('comparelink', 'quizaccess_prediction'));
+        return self::link('compare', ['attempt' => $attemptid], 'comparelink');
+    }
+
+    /**
+     * Link to a page of the plugin.
+     *
+     * @param string $page
+     * @param array $params
+     * @param string $key of the text
+     * @return string HTML
+     */
+    private static function link(string $page, array $params, string $key): string {
+        $url = new moodle_url("/mod/quiz/accessrule/prediction/$page.php", $params);
+        return html_writer::link($url, get_string($key, 'quizaccess_prediction'));
     }
 
     #[\Override]
@@ -148,6 +172,7 @@ class quizaccess_prediction extends access_rule_base {
         if ($new) {
             $row->preset = $chosen;
             $row->config = $new->to_json();
+            $row->mingroup = $new->mingroup;
         } else if ($chosen !== $row->preset) {
             // Off, or something nobody knows. The settings are kept for the case that it is switched on again.
             $row->preset = settings::OFF;

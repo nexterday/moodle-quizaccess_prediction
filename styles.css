@@ -342,6 +342,18 @@ Look of the ruler. All colours come from the theme, so dark mode and own themes 
     transform: none;
 }
 
+.prediction-past {
+    max-width: 34rem;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--bs-border-color);
+    break-inside: avoid;
+}
+
+.prediction-value {
+    display: inline-block;
+    margin-inline-end: 1rem;
+}
+
 .prediction-note {
     padding-inline-start: 0.75rem;
     border-inline-start: 3px solid var(--bs-primary);

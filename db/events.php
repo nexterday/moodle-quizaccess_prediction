@@ -31,6 +31,10 @@ $observers = [
         'eventname' => '\core\event\course_reset_ended',
         'callback' => '\quizaccess_prediction\observer::course_reset_ended',
     ],
+    [
+        'eventname' => '\core\event\group_deleted',
+        'callback' => '\quizaccess_prediction\observer::group_deleted',
+    ],
     // Somebody who has seen the result is not asked for a second guess any more.
     [
         'eventname' => '\mod_quiz\event\attempt_reviewed',

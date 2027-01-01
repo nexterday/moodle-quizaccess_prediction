@@ -38,6 +38,16 @@ class observer {
     }
 
     /**
+     * Deletes the exemptions of a group that is gone.
+     *
+     * @param \core\event\group_deleted $event
+     */
+    public static function group_deleted(\core\event\group_deleted $event): void {
+        global $DB;
+        $DB->delete_records('quizaccess_prediction_exempt', ['groupid' => $event->objectid]);
+    }
+
+    /**
      * Notes that somebody has seen the own result in the review, on the page or in the app.
      *
      * @param \mod_quiz\event\attempt_reviewed $event

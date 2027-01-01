@@ -1,5 +1,9 @@
 # Grade prediction
 
+> [!NOTE]
+> The idea is small: whoever guesses a result first looks at the real one with more interest, and may notice where the two differ.
+> There is no confirmed science behind this plugin, and it does not promise better grades. It is made for fun.
+
 A rule for the Moodle quiz. Before an attempt starts, students say which result they aim for and which one they expect.
 After the results are out they see how close the guess was.
 

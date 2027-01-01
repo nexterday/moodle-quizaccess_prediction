@@ -102,6 +102,8 @@ final class settings_form {
         $mform->addHelpButton('prediction_own_starters', 'starters', 'quizaccess_prediction');
         $options = [
             'sharing' => [1 => $name('noteschoice'), 0 => $name('notesprivate')],
+            'audience' => [1 => $name('audience1'), 2 => $name('audience2'), 0 => $name('audience0')],
+            'mingroup' => array_combine(settings::MINGROUP, settings::MINGROUP),
             'scale' => [
                 scale::PERCENT => $name('scalepercent'),
                 scale::MARKS => $name('scalemarks'),
@@ -116,6 +118,7 @@ final class settings_form {
         $mform->hideIf('prediction_own_choices', 'prediction_own_prep', 'notchecked');
         $mform->hideIf('prediction_own_starters', 'prediction_own_reflection', 'notchecked');
         $mform->hideIf('prediction_own_sharing', 'prediction_own_reflection', 'notchecked');
+        $mform->hideIf('prediction_own_mingroup', 'prediction_own_audience', 'eq', settings::AUDIENCE_SELF);
         foreach ($values->form_values() as $field => $value) {
             $mform->setDefault($field, $value);
         }

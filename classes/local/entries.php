@@ -16,6 +16,8 @@
 
 namespace quizaccess_prediction\local;
 
+use quizaccess_prediction\event\prediction_made;
+
 /**
  * Stores what people have entered and ties it to their attempts.
  *
@@ -39,14 +41,16 @@ final class entries {
      * @param int $quizid
      * @param int $userid
      * @param answer $answer
+     * @param int $audience who may use it, as the person was told just now
      */
-    public static function wait(int $quizid, int $userid, answer $answer): void {
+    public static function wait(int $quizid, int $userid, answer $answer, int $audience = settings::AUDIENCE_SELF): void {
         global $DB;
         $key = ['quizid' => $quizid, 'userid' => $userid, 'attemptid' => self::WAITING];
         $row = (object)($key + [
             'goal' => $answer->goal,
             'expected' => $answer->expected,
             'skipped' => (int)$answer->skipped,
+            'audience' => $audience,
             'timecreated' => \core\di::get(\core\clock::class)->time(),
         ]);
         $id = self::write($key, $row);
@@ -106,6 +110,12 @@ final class entries {
             self::delete_orphans('quizid = :quizid AND userid = :userid', $key);
         }
         $DB->set_field('quizaccess_prediction_entry', 'attemptid', $attempt->id, ['id' => $row->id]);
+        if (!$attempt->preview) {
+            $cm = get_coursemodule_from_instance('quiz', $attempt->quiz, 0, false, MUST_EXIST);
+            prediction_made::create([
+                'objectid' => $row->id, 'userid' => $attempt->userid, 'context' => \context_module::instance($cm->id),
+            ])->trigger();
+        }
     }
 
     /**
@@ -162,10 +172,15 @@ final class entries {
         $where = 'quizid = :quizid';
         $params = ['quizid' => $quizid];
         if ($userids !== null) {
-            [$in, $inparams] = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED, 'u', true, 0);
+            [$in, $inparams] = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED, 'u', true, -1);
+            $DB->delete_records_select('quizaccess_prediction_exempt', "$where AND userid $in", $params + $inparams);
+            // The exemption stays for the other person, without the name of who entered it.
+            $entered = "$where AND usermodified $in";
+            $DB->set_field_select('quizaccess_prediction_exempt', 'usermodified', 0, $entered, $params + $inparams);
             $where .= " AND userid $in";
             $params += $inparams;
         } else {
+            $DB->delete_records('quizaccess_prediction_exempt', $params);
             // Notes of other quizzes that should come back before this one.
             $DB->set_field('quizaccess_prediction_note', 'targetquizid', notes::NEVER, ['targetquizid' => $quizid]);
         }
