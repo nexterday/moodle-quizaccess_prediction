@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 264" role="img" aria-labelledby="t">
+<title id="t">The start form of a quiz shows an empty ruler and a box &quot;I would rather not say&quot;. The student ticks the box. The quiz opens like any other.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="16" y="4" width="191" height="24" fill="#ffffff"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">1 before the quiz</text>
+<rect x="24" y="80" width="240" height="22" fill="none" stroke="#8c959f" stroke-width="2"/>
+<path d="M48 102v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M72 102v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M96 102v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M120 102v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M144 102v-9" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M168 102v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M192 102v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M216 102v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M240 102v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="24" y="139" width="16" height="16" rx="3" fill="none" stroke="#8c959f" stroke-width="2"/>
+<text x="48" y="152" font-size="14" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">I would rather not say</text>
+<text x="20" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Two values are asked.</text>
+<text x="20" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve"></text>
+<path d="M303 147l-12-9v18z" fill="#59636e"/>
+<rect x="308" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="322" y="4" width="140" height="24" fill="#ffffff"/>
+<text x="330" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">2 no, thanks</text>
+<rect x="330" y="80" width="240" height="22" fill="none" stroke="#8c959f" stroke-width="2"/>
+<path d="M354 102v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M378 102v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M402 102v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M426 102v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M450 102v-9" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M474 102v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M498 102v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M522 102v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M546 102v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="330" y="139" width="16" height="16" rx="3" fill="none" stroke="#0f766e" stroke-width="2"/>
+<path d="M333 147l4 4 6-8" fill="none" stroke="#0f766e" stroke-width="2.4"/>
+<text x="354" y="152" font-size="14" font-weight="400" fill="#0f766e" text-anchor="start" xml:space="preserve">I would rather not say</text>
+<text x="326" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">One tick is an answer</text>
+<text x="326" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">as well.</text>
+<path d="M609 147l-12-9v18z" fill="#59636e"/>
+<rect x="614" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="628" y="4" width="119" height="24" fill="#ffffff"/>
+<text x="636" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">3 the quiz</text>
+<text x="756" y="100" font-size="17" font-weight="700" fill="#1f2328" text-anchor="middle" xml:space="preserve">Question 1</text>
+<path d="M676 122h160" fill="none" stroke="#8c959f" stroke-width="3"/>
+<path d="M676 140h124" fill="none" stroke="#8c959f" stroke-width="3"/>
+<path d="M676 158h88" fill="none" stroke="#8c959f" stroke-width="3"/>
+<text x="632" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">It opens as usual. The</text>
+<text x="632" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">mark is not touched.</text>
+</g>
+</svg>

@@ -21,6 +21,8 @@ use core_privacy\local\request\approved_contextlist;
 use core_privacy\local\request\approved_userlist;
 use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
+use quizaccess_prediction\local\exemptions;
+use quizaccess_prediction\local\notes;
 use quizaccess_prediction\privacy\provider;
 
 defined('MOODLE_INTERNAL') || die();
@@ -88,5 +90,50 @@ final class privacy_test extends prediction_testcase {
         $this->start($quiz, 'vera', self::GUESS);
         provider::delete_data_for_all_users_in_context($context);
         $this->assertSame(0, $DB->count_records('quizaccess_prediction_entry'));
+    }
+
+    public function test_notes_and_exemptions(): void {
+        global $DB;
+        $quiz = $this->quiz();
+        $this->finish($this->start($quiz, 'mara', self::GUESS));
+        $this->finish($this->start($quiz, 'jonas', self::GUESS));
+        [$mara, $jonas, $vera] = [$this->people['mara'], $this->people['jonas'], $this->people['vera']];
+        $entry = fn($user) => (int)$DB->get_field('quizaccess_prediction_entry', 'id', ['userid' => $user->id]);
+        notes::save($entry($mara), 'Draw the circuit first', true, notes::NEXT_ATTEMPT);
+        notes::save($entry($jonas), 'Read p<0.05 again', false, notes::NEVER);
+        $context = \context_module::instance($quiz->cmid);
+        $group = $this->getDataGenerator()->create_group(['courseid' => $this->course->id]);
+        $this->setUser($vera);
+        exemptions::grant($quiz, $context, (int)$mara->id, 0, 'Agreed by phone');
+        exemptions::grant($quiz, $context, 0, (int)$group->id, 'Other exam');
+
+        $path = [get_string('pluginname', 'quizaccess_prediction')];
+        $list = new approved_contextlist($mara, 'quizaccess_prediction', [$context->id]);
+        provider::export_user_data($list);
+        $note = writer::with_context($context)->get_data($path)->entries[0]->note;
+        $this->assertSame(['Draw the circuit first', get_string('yes')], [$note->text, $note->shared]);
+        $exported = writer::with_context($context)->get_data([...$path, get_string('exemptheading', 'quizaccess_prediction')]);
+        $this->assertSame(['Agreed by phone'], array_column($exported->exemptions, 'reason'));
+
+        // The teacher has answered nothing, but has entered two exemptions.
+        $this->assertEquals([$context->id], provider::get_contexts_for_userid((int)$vera->id)->get_contextids());
+        writer::reset();
+        $teacher = new approved_contextlist($vera, 'quizaccess_prediction', [$context->id]);
+        provider::export_user_data($teacher);
+        $exported = writer::with_context($context)->get_data([...$path, get_string('exemptheading', 'quizaccess_prediction')]);
+        $this->assertCount(2, $exported->exemptions);
+        provider::delete_data_for_user($teacher);
+        $this->assertSame([0, 2], [
+            $DB->count_records('quizaccess_prediction_exempt', ['usermodified' => $vera->id]),
+            $DB->count_records('quizaccess_prediction_exempt'),
+        ]);
+
+        provider::delete_data_for_user($list);
+        $this->assertSame(['Read p<0.05 again'], $DB->get_fieldset('quizaccess_prediction_note', 'note'));
+        $this->assertEquals([0], $DB->get_fieldset('quizaccess_prediction_exempt', 'userid'));
+        provider::delete_data_for_all_users_in_context($context);
+        foreach (['entry', 'note', 'exempt'] as $table) {
+            $this->assertSame(0, $DB->count_records("quizaccess_prediction_$table"), $table);
+        }
     }
 }

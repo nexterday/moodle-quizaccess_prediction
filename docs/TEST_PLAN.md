@@ -112,6 +112,16 @@ A pass ends with `OK` and names no skipped test. The browser tests run with the 
   `quizaccess_prediction_entry` keeps nothing that belonged to them.
 - [ ] TP-21 Under *Privacy and policies*, request the data of a student. The export holds the answers of this person and of nobody else.
 - [ ] TP-22 Process a deletion request for one student. The answers of the others stay.
+- [ ] TP-23 The same for a teacher who has entered an exemption: the exemption stays, without the name of the teacher.
+
+## Copies
+
+- [ ] TP-25 Duplicate a quiz in its course. The copy asks the same questions, and nobody has answered in it.
+- [ ] TP-26 Back up the course with users and restore it as a new one. Guesses, sections, preparation, notes and exemptions are there. A note that waited for
+  another quiz waits for the copy of that quiz.
+- [ ] TP-27 Back up without users. Settings are there; people, reasons and guesses are not.
+- [ ] TP-28 Back up with users and *Anonymize information*. Search `quiz.xml` in the file for the text of a note and of a reason: neither is in it.
+- [ ] TP-29 Restore on another site a quiz that used a preset of the first site. The quiz has *Own settings* with the same values.
 
 ## Web services
 
