@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 264" role="img" aria-labelledby="t">
+<title id="t">A student has entered a goal and a guess. While the teacher is still marking, the page shows both and says that the result is not shown yet. Once the quiz shows the mark, it slides in between and the difference is named.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="16" y="4" width="129" height="24" fill="#ffffff"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">1 handed in</text>
+<rect x="24" y="96" width="240" height="22" fill="none" stroke="#8c959f" stroke-width="2"/>
+<path d="M48 118v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M72 118v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M96 118v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M120 118v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M144 118v-9" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M168 118v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M192 118v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M216 118v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M240 118v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M216 93l-8-12h16z" fill="#ffffff" stroke="#1f2328" stroke-width="2"/>
+<path d="M192 121l-8 12h16z" fill="#1f2328" stroke="#1f2328" stroke-width="2"/>
+<text x="20" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Goal above,</text>
+<text x="20" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">guess below.</text>
+<path d="M303 147l-12-9v18z" fill="#59636e"/>
+<rect x="308" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="322" y="4" width="109" height="24" fill="#ffffff"/>
+<text x="330" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">2 marking</text>
+<rect x="330" y="96" width="240" height="22" fill="none" stroke="#8c959f" stroke-width="2"/>
+<path d="M354 118v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M378 118v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M402 118v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M426 118v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M450 118v-9" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M474 118v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M498 118v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M522 118v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M546 118v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M522 93l-8-12h16z" fill="#ffffff" stroke="#1f2328" stroke-width="2"/>
+<path d="M498 121l-8 12h16z" fill="#1f2328" stroke="#1f2328" stroke-width="2"/>
+<text x="450" y="172" font-size="15" font-weight="700" fill="#59636e" text-anchor="middle" xml:space="preserve">not shown yet</text>
+<text x="326" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">No hint, no colour,</text>
+<text x="326" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">no order tells it.</text>
+<path d="M609 147l-12-9v18z" fill="#59636e"/>
+<rect x="614" y="16" width="284" height="242" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="628" y="4" width="170" height="24" fill="#ffffff"/>
+<text x="636" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">3 marks are out</text>
+<rect x="636" y="96" width="240" height="22" fill="none" stroke="#8c959f" stroke-width="2"/>
+<path d="M660 118v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M684 118v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M708 118v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M732 118v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M756 118v-9" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M780 118v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M804 118v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M828 118v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<path d="M852 118v-5" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="774" y="93" width="12" height="28" fill="#0f766e"/>
+<path d="M828 93l-8-12h16z" fill="#ffffff" stroke="#1f2328" stroke-width="2"/>
+<path d="M804 121l-8 12h16z" fill="#1f2328" stroke="#1f2328" stroke-width="2"/>
+<text x="756" y="172" font-size="15" font-weight="700" fill="#0f766e" text-anchor="middle" xml:space="preserve">2 lower than expected</text>
+<text x="632" y="208" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">The mark comes in by</text>
+<text x="632" y="231" font-size="16" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">itself.</text>
+</g>
+</svg>

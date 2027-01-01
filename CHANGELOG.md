@@ -20,4 +20,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Figures of the class: averages, how well the class judged itself, sections and preparation. At least five people, in steps of five, rounded.
 - A file with all answers without names, and a source for the report builder. Students read before they answer who can see it.
 - People and groups who start without being asked, with a reason.
+- Settings, answers, notes and exemptions are part of backups and copies. Anonymised backups leave out notes and reasons.
+- Guides for teachers, students and administrators, and the design decisions.
 - Events for answers, exemptions, views of the figures and downloads.

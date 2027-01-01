@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 264" role="img" aria-labelledby="t">
+<title id="t">With four people the teacher sees no figures. With five people there are rounded averages. With nine people the page still shows the figures of the first five, until there are ten.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="16" y="4" width="150" height="24" fill="#0d1117"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">1 four people</text>
+<circle cx="54" cy="77" r="6.5" fill="none" stroke="#6e7681" stroke-width="2"/><path d="M43 99a11 11 0 0 1 22 0z" fill="none" stroke="#6e7681" stroke-width="2"/>
+<circle cx="90" cy="77" r="6.5" fill="none" stroke="#6e7681" stroke-width="2"/><path d="M79 99a11 11 0 0 1 22 0z" fill="none" stroke="#6e7681" stroke-width="2"/>
+<circle cx="126" cy="77" r="6.5" fill="none" stroke="#6e7681" stroke-width="2"/><path d="M115 99a11 11 0 0 1 22 0z" fill="none" stroke="#6e7681" stroke-width="2"/>
+<circle cx="162" cy="77" r="6.5" fill="none" stroke="#6e7681" stroke-width="2"/><path d="M151 99a11 11 0 0 1 22 0z" fill="none" stroke="#6e7681" stroke-width="2"/>
+<circle cx="198" cy="84" r="2.5" fill="#6e7681"/>
+<circle cx="234" cy="84" r="2.5" fill="#6e7681"/>
+<circle cx="54" cy="130" r="2.5" fill="#6e7681"/>
+<circle cx="90" cy="130" r="2.5" fill="#6e7681"/>
+<circle cx="126" cy="130" r="2.5" fill="#6e7681"/>
+<circle cx="162" cy="130" r="2.5" fill="#6e7681"/>
+<circle cx="198" cy="130" r="2.5" fill="#6e7681"/>
+<circle cx="234" cy="130" r="2.5" fill="#6e7681"/>
+<text x="144" y="172" font-size="15" font-weight="700" fill="#9198a1" text-anchor="middle" xml:space="preserve">no figures</text>
+<text x="20" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">Too few. The page says</text>
+<text x="20" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">why it is empty.</text>
+<path d="M303 147l-12-9v18z" fill="#9198a1"/>
+<rect x="308" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="322" y="4" width="150" height="24" fill="#0d1117"/>
+<text x="330" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">2 five people</text>
+<circle cx="360" cy="77" r="6.5" fill="#5eead4" stroke="#5eead4" stroke-width="2"/><path d="M349 99a11 11 0 0 1 22 0z" fill="#5eead4" stroke="#5eead4" stroke-width="2"/>
+<circle cx="396" cy="77" r="6.5" fill="#5eead4" stroke="#5eead4" stroke-width="2"/><path d="M385 99a11 11 0 0 1 22 0z" fill="#5eead4" stroke="#5eead4" stroke-width="2"/>
+<circle cx="432" cy="77" r="6.5" fill="#5eead4" stroke="#5eead4" stroke-width="2"/><path d="M421 99a11 11 0 0 1 22 0z" fill="#5eead4" stroke="#5eead4" stroke-width="2"/>
+<circle cx="468" cy="77" r="6.5" fill="#5eead4" stroke="#5eead4" stroke-width="2"/><path d="M457 99a11 11 0 0 1 22 0z" fill="#5eead4" stroke="#5eead4" stroke-width="2"/>
+<circle cx="504" cy="77" r="6.5" fill="#5eead4" stroke="#5eead4" stroke-width="2"/><path d="M493 99a11 11 0 0 1 22 0z" fill="#5eead4" stroke="#5eead4" stroke-width="2"/>
+<circle cx="540" cy="84" r="2.5" fill="#6e7681"/>
+<circle cx="360" cy="130" r="2.5" fill="#6e7681"/>
+<circle cx="396" cy="130" r="2.5" fill="#6e7681"/>
+<circle cx="432" cy="130" r="2.5" fill="#6e7681"/>
+<circle cx="468" cy="130" r="2.5" fill="#6e7681"/>
+<circle cx="504" cy="130" r="2.5" fill="#6e7681"/>
+<circle cx="540" cy="130" r="2.5" fill="#6e7681"/>
+<text x="450" y="172" font-size="15" font-weight="700" fill="#5eead4" text-anchor="middle" xml:space="preserve">averages, rounded</text>
+<text x="326" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">Enough to hide each</text>
+<text x="326" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">of them.</text>
+<path d="M609 147l-12-9v18z" fill="#9198a1"/>
+<rect x="614" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="628" y="4" width="150" height="24" fill="#0d1117"/>
+<text x="636" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">3 nine people</text>
+<circle cx="666" cy="77" r="6.5" fill="#5eead4" stroke="#5eead4" stroke-width="2"/><path d="M655 99a11 11 0 0 1 22 0z" fill="#5eead4" stroke="#5eead4" stroke-width="2"/>
+<circle cx="702" cy="77" r="6.5" fill="#5eead4" stroke="#5eead4" stroke-width="2"/><path d="M691 99a11 11 0 0 1 22 0z" fill="#5eead4" stroke="#5eead4" stroke-width="2"/>
+<circle cx="738" cy="77" r="6.5" fill="#5eead4" stroke="#5eead4" stroke-width="2"/><path d="M727 99a11 11 0 0 1 22 0z" fill="#5eead4" stroke="#5eead4" stroke-width="2"/>
+<circle cx="774" cy="77" r="6.5" fill="#5eead4" stroke="#5eead4" stroke-width="2"/><path d="M763 99a11 11 0 0 1 22 0z" fill="#5eead4" stroke="#5eead4" stroke-width="2"/>
+<circle cx="810" cy="77" r="6.5" fill="#5eead4" stroke="#5eead4" stroke-width="2"/><path d="M799 99a11 11 0 0 1 22 0z" fill="#5eead4" stroke="#5eead4" stroke-width="2"/>
+<circle cx="846" cy="77" r="6.5" fill="none" stroke="#6e7681" stroke-width="2"/><path d="M835 99a11 11 0 0 1 22 0z" fill="none" stroke="#6e7681" stroke-width="2"/>
+<circle cx="666" cy="123" r="6.5" fill="none" stroke="#6e7681" stroke-width="2"/><path d="M655 145a11 11 0 0 1 22 0z" fill="none" stroke="#6e7681" stroke-width="2"/>
+<circle cx="702" cy="123" r="6.5" fill="none" stroke="#6e7681" stroke-width="2"/><path d="M691 145a11 11 0 0 1 22 0z" fill="none" stroke="#6e7681" stroke-width="2"/>
+<circle cx="738" cy="123" r="6.5" fill="none" stroke="#6e7681" stroke-width="2"/><path d="M727 145a11 11 0 0 1 22 0z" fill="none" stroke="#6e7681" stroke-width="2"/>
+<circle cx="774" cy="130" r="2.5" fill="#6e7681"/>
+<circle cx="810" cy="130" r="2.5" fill="#6e7681"/>
+<circle cx="846" cy="130" r="2.5" fill="#6e7681"/>
+<text x="756" y="172" font-size="15" font-weight="700" fill="#5eead4" text-anchor="middle" xml:space="preserve">still those of 5</text>
+<text x="632" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">The next step is 10. One</text>
+<text x="632" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">more shows nothing new.</text>
+</g>
+</svg>
