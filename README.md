@@ -52,6 +52,8 @@ Figures for the class, never the guess of one person: how goal, guess and result
 
 Moodle 5.0 to 5.3, PHP 8.2 to 8.4. No other plugin, no outside service.
 
+Version 1.0.0 passes 95 unit tests with 461 checks on Moodle 5.0 and 5.3, each on PostgreSQL and MariaDB, and 7 browser scenarios with 143 steps. In a trial course, 117 made-up students took a quiz from the guess to the comparison, ten at a time. That does not replace a trial on your own site.
+
 ## Where to read on
 
 | You want to | Page |

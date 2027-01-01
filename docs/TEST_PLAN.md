@@ -11,7 +11,7 @@ For people who want to try the rule by hand, take over testing or trace a fault.
 Moodle 5.0 to 5.3, PHP 8.2 to 8.4, PostgreSQL or MariaDB. Use a site without real people. You need a course with a teacher and two students, and a quiz
 with two true/false questions, one mark each, maximum grade 20, several attempts allowed.
 
-Or let the script make a course. It deletes and creates the course with the given short name. From the folder of the plugin inside of Moodle:
+Or let the script make a course. It deletes and creates the course with the given short name. The script is in the repository, not in the zip of a release. From the folder of the plugin inside of Moodle:
 
 ```
 php tests/trial/seed.php --password=<choose one> --students=30
@@ -52,6 +52,9 @@ A pass ends with `OK` and names no skipped test. The browser tests run with the 
 - [ ] TP-15 Words as scale: five words on the ruler and in the menu.
 - [ ] TP-16 Marks as scale in a quiz with maximum grade 7.25: the handle reaches 7.25.
 - [ ] TP-17 A quiz with two sections, one without a heading: it is called by its number. A section without marks is not asked.
+- [ ] TP-18 Open the start form, let the session end (log out in another tab), then send the form. The login page opens and nothing is stored.
+- [ ] TP-19 Open the start form as a student. Change the preset as a teacher. Send the form: it comes back with the new questions, and no attempt has
+  begun. If the teacher has switched the rule off meanwhile, the attempt starts.
 
 ## After the attempt
 
@@ -105,6 +108,7 @@ A pass ends with `OK` and names no skipped test. The browser tests run with the 
 - [ ] TP-44 Switch a part off for the site. No quiz asks for it. Switch it on again: the quizzes ask as before.
 - [ ] TP-45 Switch *Own settings in a quiz* off. A teacher can only choose presets; a quiz with own settings keeps them.
 - [ ] TP-46 Take the right `quizaccess/prediction:manage` from a teacher. The setting is gone from the form and stays as it was after saving.
+- [ ] TP-47 Take away every part under *Parts on offer* for the whole site. Quizzes that use the rule start without a question. Put the parts back: they ask again.
 
 ## Deleting
 
@@ -127,3 +131,40 @@ A pass ends with `OK` and names no skipped test. The browser tests run with the 
 
 - [ ] TP-30 Call `mod_quiz_start_attempt` without `preflightdata`: refused. With `prediction_goal` and `prediction_expected`: the attempt starts.
 - [ ] TP-31 Open the quiz in the Moodle app. It says that the quiz has a rule the app does not know and offers the browser.
+- [ ] TP-32 Send the start form three times at the same moment, as an impatient person does with the button. One attempt exists, with one guess.
+
+## Real test
+
+A whole term with a full lecture hall. Run it before a release on a site without real people.
+
+**Data.** `php tests/trial/seed.php --password=<choose one> --students=120 --taken=6`. Six of the eight quizzes are then finished by everybody, with
+guesses, preparation and notes. The last two are left for the trial.
+
+**Steps**
+
+1. Let all 120 students take *Practice final* through the web pages, ten at a time: log in, guess, answer, hand in, second guess, comparison, a note,
+   own history. Every twentieth person would rather not say.
+2. As `teacher`, open the figures of the class and save the file. People who did not want to say are in neither.
+3. Change *Week 12: amplifiers* through all three presets, then through own settings with one part after the other switched off. After each change, one
+   student takes the quiz from start to end.
+4. Go through the roles: students on staff pages, an assistant without a group and with one, a comparison that belongs to somebody else.
+5. Hide the marks in the quiz, then in the gradebook, then mark an attempt by hand.
+6. Let Moodle prepare the attempts of a quiz before it opens. Then everybody starts within a minute.
+7. Back up the course on the command line and restore it twice. Reset one copy, delete a quiz in it.
+8. Switch the performance information of Moodle on and compare the number of database queries for a group of 15, for 60 and for 120 people.
+
+**Passed when** no page shows an error or a notice, each guess belongs to the attempt of its person, the copies hold the same numbers as the original,
+and the number of queries does not grow with the class.
+
+### Measured figures
+
+Version 1.0.0, 1 January 2027, Moodle 5.3 with PHP 8.3 and PostgreSQL, all on one laptop that was busy with other work at the same time.
+
+| What | Figure |
+|:--|:--|
+| 117 students take a quiz from login to history, ten at a time | 92 seconds, 2301 requests, median 0.35 s, 95 of 100 within 0.8 s |
+| 119 students start prepared attempts, twelve at a time | 42 seconds, 955 requests, median 0.44 s, 95 of 100 within 1.2 s |
+| Figures of the class for 15, 60 and 120 people | 62, 61 and 60 queries |
+| Own history with seven results | 129 queries |
+| Start page of the quiz with the rule and without it | 60 and 56 queries |
+| Backup restored twice | 877 guesses, 188 notes, 490 guesses for sections, the same in each copy |
