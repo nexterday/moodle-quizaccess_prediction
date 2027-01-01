@@ -11,6 +11,15 @@ For people who want to try the rule by hand, take over testing or trace a fault.
 Moodle 5.0 to 5.3, PHP 8.2 to 8.4, PostgreSQL or MariaDB. Use a site without real people. You need a course with a teacher and two students, and a quiz
 with two true/false questions, one mark each, maximum grade 20, several attempts allowed.
 
+Or let the script make a course. It deletes and creates the course with the given short name. From the folder of the plugin inside of Moodle:
+
+```
+php tests/trial/seed.php --password=<choose one> --students=30
+```
+
+You get "Electronics 1: circuits & signals" with eight quizzes of ten questions in two sections, the staff `teacher` and `assistant`, and the students
+`e001`, `e002` and so on. Some names are long, written from right to left or look like code: that is intended.
+
 ## Automatic tests
 
 From the folder of Moodle, after the set-up of PHPUnit that moodledev.io describes:
@@ -20,7 +29,7 @@ vendor/bin/phpunit --testsuite quizaccess_prediction_testsuite
 vendor/bin/phpunit --filter test_attempt_prepared_before_the_opening --testsuite quizaccess_prediction_testsuite
 ```
 
-A pass ends with `OK` and names no skipped test.
+A pass ends with `OK` and names no skipped test. The browser tests run with the tag `@quizaccess_prediction`.
 
 ## Before the attempt
 
@@ -35,6 +44,24 @@ A pass ends with `OK` and names no skipped test.
   opens, the student is asked all the same.
 - [ ] TP-09 As a teacher, preview the quiz and leave the fields empty. The preview starts.
 - [ ] TP-10 Set the maximum grade to 0. Nothing is asked.
+
+- [ ] TP-11 Drag both handles of the ruler. The fields follow. Type into a field: the handle follows. Before the first touch the handle is empty.
+- [ ] TP-12 The same with the keyboard only: arrow keys move a handle, Enter chooses the place it stands on.
+- [ ] TP-13 The same on a phone, in dark mode and in a language that is read from right to left. Nothing is cut off.
+- [ ] TP-14 Switch JavaScript off. Two fields and the boxes are enough to start.
+- [ ] TP-15 Words as scale: five words on the ruler and in the menu.
+- [ ] TP-16 Marks as scale in a quiz with maximum grade 7.25: the handle reaches 7.25.
+- [ ] TP-17 A quiz with two sections, one without a heading: it is called by its number. A section without marks is not asked.
+
+## Settings
+
+- [ ] TP-40 Choose *Learn to plan*, then *Own settings*: the fields start with the values of the preset.
+- [ ] TP-41 Change one way to prepare after somebody has ticked it. The data export of this person still shows the old text.
+- [ ] TP-42 While a student is in an attempt, open the settings. They say how many people have an open attempt.
+- [ ] TP-43 As an administrator, add a preset, use it in a quiz and delete it. The quiz keeps its settings, also after saving its form again.
+- [ ] TP-44 Switch a part off for the site. No quiz asks for it. Switch it on again: the quizzes ask as before.
+- [ ] TP-45 Switch *Own settings in a quiz* off. A teacher can only choose presets; a quiz with own settings keeps them.
+- [ ] TP-46 Take the right `quizaccess/prediction:manage` from a teacher. The setting is gone from the form and stays as it was after saving.
 
 ## Deleting
 

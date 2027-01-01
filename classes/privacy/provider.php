@@ -24,6 +24,8 @@ use core_privacy\local\request\transform;
 use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
 use quizaccess_prediction\local\entries;
+use quizaccess_prediction\local\sections;
+use quizaccess_prediction\local\settings;
 
 /**
  * What the rule stores about people.
@@ -48,6 +50,15 @@ class provider implements
             'skipped' => 'privacy:metadata:skipped',
             'timecreated' => 'privacy:metadata:timecreated',
         ], 'privacy:metadata:entry');
+        $collection->add_database_table('quizaccess_prediction_section', [
+            'entryid' => 'privacy:metadata:entryid',
+            'sectionid' => 'privacy:metadata:sectionid',
+            'expected' => 'privacy:metadata:sectionexpected',
+        ], 'privacy:metadata:section');
+        $collection->add_database_table('quizaccess_prediction_prep', [
+            'entryid' => 'privacy:metadata:entryid',
+            'choice' => 'privacy:metadata:choice',
+        ], 'privacy:metadata:prep');
         return $collection;
     }
 
@@ -85,9 +96,13 @@ class provider implements
             $conditions = ['quizid' => $quizid, 'userid' => $contextlist->get_user()->id];
             $rows = $DB->get_records('quizaccess_prediction_entry', $conditions, 'id');
             if ($rows) {
+                $config = $DB->get_field('quizaccess_prediction', 'config', ['quizid' => $quizid]) ?: null;
+                $labels = settings::from_json($config)->choices->labels($context, true);
+                $names = sections::of_quiz($quizid, $context);
+                $entries = array_map(fn($row) => self::entry($row, $labels, $names), array_values($rows));
                 writer::with_context($context)->export_data(
                     [get_string('pluginname', 'quizaccess_prediction')],
-                    (object)['entries' => array_map(self::entry(...), array_values($rows))]
+                    (object)['entries' => $entries]
                 );
             }
         }
@@ -97,13 +112,21 @@ class provider implements
      * One entry for the export.
      *
      * @param \stdClass $row
+     * @param string[] $labels ways to prepare by key
+     * @param string[] $names sections by id
      * @return \stdClass
      */
-    private static function entry(\stdClass $row): \stdClass {
+    private static function entry(\stdClass $row, array $labels, array $names): \stdClass {
+        $sections = [];
+        foreach (entries::sections((int)$row->id) as $id => $expected) {
+            $sections[] = (object)['section' => $names[$id] ?? $id, 'expected' => $expected];
+        }
         return (object)[
             'attemptid' => (int)$row->attemptid,
             'goal' => $row->goal === null ? null : (float)$row->goal,
             'expected' => $row->expected === null ? null : (float)$row->expected,
+            'preparation' => array_map(fn($key) => $labels[$key] ?? $key, entries::prep((int)$row->id)),
+            'sections' => $sections,
             'skipped' => transform::yesno($row->skipped),
             'timecreated' => transform::datetime($row->timecreated),
         ];

@@ -30,6 +30,8 @@ final class answer {
      *
      * @param float|null $goal what the person aims for
      * @param float|null $expected what the person expects
+     * @param string[] $prep keys of the ways to prepare
+     * @param float[] $sections what the person expects, by section of the quiz
      * @param bool $skipped the person would rather not say
      */
     public function __construct(
@@ -37,6 +39,10 @@ final class answer {
         public readonly ?float $goal = null,
         /** @var float|null What the person expects. */
         public readonly ?float $expected = null,
+        /** @var string[] Keys of the ways to prepare. */
+        public readonly array $prep = [],
+        /** @var float[] What the person expects, by section of the quiz. */
+        public readonly array $sections = [],
         /** @var bool The person would rather not say. */
         public readonly bool $skipped = false,
     ) {

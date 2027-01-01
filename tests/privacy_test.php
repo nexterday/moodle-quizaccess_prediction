@@ -52,8 +52,8 @@ final class privacy_test extends prediction_testcase {
         $file = new \xmldb_file(\core_component::get_component_directory('quizaccess_prediction') . '/db/install.xml');
         $file->loadXMLStructure();
         foreach ($file->getStructure()->getTables() as $table) {
-            // Settings of a quiz belong to nobody.
-            if ($table->getName() === 'quizaccess_prediction') {
+            // Settings belong to nobody.
+            if (in_array($table->getName(), ['quizaccess_prediction', 'quizaccess_prediction_preset'], true)) {
                 continue;
             }
             $columns = array_diff(array_map(fn($field) => $field->getName(), $table->getFields()), ['id']);
