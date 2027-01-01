@@ -34,7 +34,7 @@
     * hasprep, prep - label (HTML, already cleaned)
     * hassections, sections - name (HTML, already cleaned), expected, result, sentence
     * note - the form for the note (HTML), or nothing
-    * quizurl
+    * quizurl, historyurl
 
     Example context (json):
     {"number": 1, "waiting": false, "skipped": false, "headline": "6 points better than you expected.", "goalline": "13 points below your goal.",
@@ -42,7 +42,7 @@
      "ruler": {"marks": [{"text": "0", "at": 0}, {"text": "100", "at": 100}], "expected": {"at": 66, "text": "66%"}, "result": {"at": 72, "text": "72%"} },
      "hasprep": true, "prep": [{"label": "Solved exercises"}], "hassections": true,
      "sections": [{"name": "Calculating", "expected": "80%", "result": "70%", "sentence": "10 points lower than you expected."}],
-     "note": "", "quizurl": "#"}
+     "note": "", "quizurl": "#", "historyurl": "#"}
 }}
 <p class="text-body-secondary mb-1">{{#str}}compareattempt, quizaccess_prediction, {{number}}{{/str}}</p>
 <h3>{{#headline}}{{headline}}{{/headline}}{{^headline}}{{#str}}compareheading, quizaccess_prediction{{/str}}{{/headline}}</h3>
@@ -79,4 +79,4 @@
     <h4 id="prediction-note">{{#str}}noteheading, quizaccess_prediction{{/str}}</h4>
     <div class="prediction-width">{{{note}}}</div>
 {{/note}}
-<p class="mt-4"><a href="{{quizurl}}">{{#str}}backtoquiz, quizaccess_prediction{{/str}}</a></p>
+<p class="mt-4"><a href="{{quizurl}}">{{#str}}backtoquiz, quizaccess_prediction{{/str}}</a> <a class="ms-3" href="{{historyurl}}">{{#str}}historyheading, quizaccess_prediction{{/str}}</a></p>

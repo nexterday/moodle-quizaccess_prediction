@@ -1,0 +1,93 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template quizaccess_prediction/report
+
+    Figures of the class.
+
+    @package    quizaccess_prediction
+    @copyright  2027 Nexterday {@link https://github.com/nexterday}
+    @author     Nexterday
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Context variables required for this template:
+    * figures - or nothing:
+      number - of people; needed - how many people the details need, 0 if they are there
+      ruler, rows - averages, see the templates "shown" and "compare"
+      hasgaps, gaps - label, share
+      hasprep, prep - label (HTML, already cleaned), share, results
+      hassections, sections - name (HTML, already cleaned), expected, result
+    * reason - why there are no figures
+    * min - smallest number of people
+    * exporturl, exempturl - or nothing
+
+    Example context (json):
+    {"figures": {"number": 25, "needed": 0,
+      "ruler": {"marks": [{"text": "0", "at": 0}, {"text": "100", "at": 100}], "expected": {"at": 65, "text": "65%"}, "result": {"at": 70, "text": "70%"} },
+      "rows": [{"name": "expected", "label": "Expected", "value": "65%"}, {"name": "result", "label": "Result", "value": "70%"}],
+      "hasgaps": true, "gaps": [{"label": "Within 10 points of the guess", "share": "about 5 of 10"}],
+      "hasprep": true, "prep": [{"label": "Solved exercises", "share": "about 7 of 10", "results": "Result 75% with it, 60% without"}],
+      "hassections": true, "sections": [{"name": "Calculating", "expected": "80%", "result": "65%"}]},
+     "reason": "", "min": 5, "exporturl": "#", "exempturl": "#"}
+}}
+{{^figures}}<div class="alert alert-info">{{reason}}</div>{{/figures}}
+{{#figures}}
+    <p>{{#str}}figuresfrom, quizaccess_prediction, {"number": {{number}}, "min": {{min}} }{{/str}}</p>
+    {{#ruler}}{{> quizaccess_prediction/shown }}{{/ruler}}
+    <dl class="prediction-legend">
+        {{#rows}}
+            <div>
+                <dt><span class="prediction-key prediction-key-{{name}}" aria-hidden="true"></span>{{label}}</dt>
+                <dd>{{value}}</dd>
+            </div>
+        {{/rows}}
+    </dl>
+    {{#needed}}<p>{{#str}}figuresmore, quizaccess_prediction, {{needed}}{{/str}}</p>{{/needed}}
+    {{#hasgaps}}
+        <h4>{{#str}}classgaps, quizaccess_prediction{{/str}}</h4>
+        <ul class="list-group prediction-width mb-4">
+            {{#gaps}}<li class="list-group-item d-flex flex-wrap justify-content-between gap-2"><span>{{label}}</span> <strong>{{share}}</strong></li>{{/gaps}}
+        </ul>
+    {{/hasgaps}}
+    {{#hassections}}
+        <h4>{{#str}}comparesections, quizaccess_prediction{{/str}}</h4>
+        <ul class="list-group prediction-width mb-4">
+            {{#sections}}
+                <li class="list-group-item">
+                    <strong class="text-break">{{{name}}}</strong><br>
+                    {{#str}}averageexpected, quizaccess_prediction{{/str}}: {{expected}}. {{#str}}averageresult, quizaccess_prediction{{/str}}: {{result}}.
+                </li>
+            {{/sections}}
+        </ul>
+    {{/hassections}}
+    {{#hasprep}}
+        <h4>{{#str}}classprep, quizaccess_prediction{{/str}}</h4>
+        <ul class="list-group prediction-width mb-2">
+            {{#prep}}
+                <li class="list-group-item">
+                    <span class="d-flex flex-wrap justify-content-between gap-2"><span class="text-break">{{{label}}}</span> <strong>{{share}}</strong></span>
+                    {{#results}}<small class="text-body-secondary">{{results}}</small>{{/results}}
+                </li>
+            {{/prep}}
+        </ul>
+        <p class="text-body-secondary prediction-width">{{#str}}classprepnote, quizaccess_prediction{{/str}}</p>
+    {{/hasprep}}
+{{/figures}}
+<p>
+    {{#exporturl}}<a class="me-3" href="{{exporturl}}">{{#str}}exportheading, quizaccess_prediction{{/str}}</a>{{/exporturl}}
+    {{#exempturl}}<a href="{{exempturl}}">{{#str}}exemptheading, quizaccess_prediction{{/str}}</a>{{/exempturl}}
+</p>

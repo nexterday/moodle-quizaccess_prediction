@@ -71,7 +71,7 @@ final class comparison {
             return '';
         }
         $difference = round($scale->rounded($result) - $scale->rounded($entered), 5);
-        $direction = $difference == 0 ? 'same' : ($difference > 0 ? 'above' : 'below');
+        $direction = self::compare($scale->rounded($entered), $scale->rounded($result));
         if ($scale->type === scale::WORDS) {
             // The keys are gapwordsame, gapwordabove, gapwordbelow, goalwordsame, goalwordabove, goalwordbelow.
             return get_string("{$key}word$direction", 'quizaccess_prediction');
@@ -81,33 +81,79 @@ final class comparison {
     }
 
     /**
-     * What the template needs.
+     * Where the result lies.
+     *
+     * @param float $guess
+     * @param float $result
+     * @return string above, same or below
+     */
+    private static function compare(float $guess, float $result): string {
+        return ['below', 'same', 'above'][(round($result - $guess, 5) <=> 0) + 1];
+    }
+
+    /**
+     * What was entered, in percent.
+     *
+     * @param string $name column of the entry
+     * @return float|null
+     */
+    private function entered(string $name): ?float {
+        return $this->entry->$name === null ? null : (float)$this->entry->$name;
+    }
+
+    /**
+     * Whether the result was above, below or the same as the guess.
+     *
+     * @return string|null null if one of the two is missing
+     */
+    public function direction(): ?string {
+        $guess = $this->entered('expected') ?? $this->entered('expectedafter');
+        if ($guess === null || $this->result === null) {
+            return null;
+        }
+        return self::compare($this->scale->rounded($guess), $this->scale->rounded($this->result));
+    }
+
+    /**
+     * Guess and result for a template.
+     *
+     * @return array
+     */
+    public function values(): array {
+        $flags = [
+            'goal' => $this->entered('goal'),
+            'expected' => $this->entered('expected'),
+            'after' => $this->entered('expectedafter'),
+            'result' => $this->result,
+        ];
+        $rows = [];
+        foreach (array_filter($flags, fn($percent) => $percent !== null) as $name => $percent) {
+            // The keys are legendgoal, legendexpected, legendafter, legendresult.
+            $label = get_string("legend$name", 'quizaccess_prediction');
+            $rows[] = ['name' => $name, 'label' => $label, 'value' => $this->scale->format($percent)];
+        }
+        return [
+            'headline' => self::sentence($this->scale, $flags['expected'] ?? $flags['after'], $this->result),
+            'goalline' => self::sentence($this->scale, $flags['goal'], $this->result, 'goal'),
+            'hasrows' => (bool)$rows,
+            'rows' => $rows,
+            'ruler' => ruler::for_showing($this->scale, $flags),
+        ];
+    }
+
+    /**
+     * What the template of the page needs.
      *
      * @return array
      */
     public function for_template(): array {
-        $value = fn($name) => $this->entry->$name === null ? null : (float)$this->entry->$name;
-        [$goal, $expected, $after] = [$value('goal'), $value('expected'), $value('expectedafter')];
-        $rows = [];
-        foreach (['goal' => $goal, 'expected' => $expected, 'after' => $after, 'result' => $this->result] as $name => $percent) {
-            if ($percent !== null) {
-                // The keys are legendgoal, legendexpected, legendafter, legendresult.
-                $label = get_string("legend$name", 'quizaccess_prediction');
-                $rows[] = ['name' => $name, 'label' => $label, 'value' => $this->scale->format($percent)];
-            }
-        }
-        $flags = ['goal' => $goal, 'expected' => $expected, 'after' => $after, 'result' => $this->result];
         $known = $this->settings->choices->labels($this->attemptobj->get_quizobj()->get_context(), true);
         $prep = array_map(fn($key) => ['label' => $known[$key] ?? ''], entries::prep((int)$this->entry->id));
         $sections = $this->sections();
-        return [
+        $values = $this->values();
+        return $values + [
             'waiting' => $this->result === null,
-            'skipped' => !$rows || (count($rows) === 1 && $this->result !== null),
-            'headline' => self::sentence($this->scale, $expected ?? $after, $this->result),
-            'goalline' => self::sentence($this->scale, $goal, $this->result, 'goal'),
-            'hasrows' => (bool)$rows,
-            'rows' => $rows,
-            'ruler' => ruler::for_showing($this->scale, $flags),
+            'skipped' => count($values['rows']) === (int)($this->result !== null),
             'hasprep' => (bool)$prep,
             'prep' => $prep,
             'hassections' => (bool)$sections,

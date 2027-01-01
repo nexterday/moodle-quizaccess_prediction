@@ -69,6 +69,33 @@ A pass ends with `OK` and names no skipped test. The browser tests run with the 
 - [ ] TP-60 Empty the note and save. It is gone.
 - [ ] TP-61 Open the address of the page with the number of an attempt of somebody else, as a student and as a teacher. Both are refused.
 
+## Own history
+
+- [ ] TP-70 Open *My guesses in this course* from the quiz. All attempts with a guess are there, newest first, each with its ruler.
+- [ ] TP-71 From three results on, one sentence says how often the result was better, lower or the same.
+- [ ] TP-72 Hide one of the quizzes as teacher. Its name, guess and result are gone for the student, the own note stays.
+- [ ] TP-73 *Only my notes* shows all notes of the course, also in the print preview of the browser.
+- [ ] TP-74 Hide the marks of one quiz. Its guess stays, without result and without a sentence, and the sum at the top leaves it out.
+
+## Figures of the class
+
+- [ ] TP-80 Open *Guesses of the class* with 4 marked guesses: no figures, and the reason. With 5: averages. With 10: also how the class judged itself and prepared.
+- [ ] TP-81 With 12 guesses the page says "From 10 people". The next one changes nothing until there are 15.
+- [ ] TP-82 With separate groups: an assistant sees the own group only. Somebody in no group is refused.
+- [ ] TP-83 A group of 5 in a class of 9 shows no figures, because the page for all would give away the other 4.
+- [ ] TP-84 A student opens the address of the page: refused.
+- [ ] TP-85 Switch to *Only the student*. The figures are gone. Switch back: answers given meanwhile are not counted, because these people were told that nobody sees them.
+- [ ] TP-86 Share a note as a student. It stands in the list of the teacher with the name. Take the tick away: it is gone.
+- [ ] TP-87 *Save answers without names*: no name, no time, results as ranges, few results left empty, another order each time.
+- [ ] TP-88 Report builder: a report from *Grade predictions without names* lists only answers from quizzes that allow the file.
+
+## Start without a guess
+
+- [ ] TP-90 Exempt one person with a reason. The quiz starts without questions for this person and with them for the others.
+- [ ] TP-91 The same for a group. Somebody who joins the group later is exempted as well.
+- [ ] TP-92 Remove the exemption. The questions are back before the next attempt.
+- [ ] TP-93 With separate groups, an assistant can choose only people of the own group.
+
 ## Settings
 
 - [ ] TP-40 Choose *Learn to plan*, then *Own settings*: the fields start with the values of the preset.

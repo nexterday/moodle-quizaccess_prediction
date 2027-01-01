@@ -44,6 +44,14 @@ final class settings {
     /** @var string[] In which attempts the questions come. */
     public const ATTEMPTS = ['all', 'first', 'later'];
 
+    /** @var int Only the person sees an answer. */
+    public const AUDIENCE_SELF = 0;
+    /** @var int It counts in the figures of the class. */
+    public const AUDIENCE_CLASS = 1;
+    /** @var int It is also part of the file without names. */
+    public const AUDIENCE_EXPORT = 2;
+    /** @var int[] Smallest number of people for a figure. Less than five would show single people. */
+    public const MINGROUP = [5, 8, 10, 15, 20];
     /** @var int How many beginnings for a note there can be. */
     public const STARTERS = 3;
 
@@ -59,6 +67,10 @@ final class settings {
     public readonly choices $choices;
     /** @var bool Whether students can share single notes. */
     public readonly bool $sharing;
+    /** @var int Who may use the answers, see the constants. */
+    public readonly int $audience;
+    /** @var int Smallest number of people for a figure. */
+    public readonly int $mingroup;
     /** @var string[]|null Beginnings for the note, null for those of the plugin. */
     private readonly ?array $starters;
 
@@ -79,6 +91,8 @@ final class settings {
         $this->required = !isset($raw['required']) || !empty($raw['required']);
         $this->choices = isset($raw['choices']) ? choices::clean($raw['choices']) : choices::standard();
         $this->sharing = !isset($raw['sharing']) || !empty($raw['sharing']);
+        $this->audience = (int)self::one_of((int)($raw['audience'] ?? 1), [1, 0, 2]);
+        $this->mingroup = (int)self::one_of((int)($raw['mingroup'] ?? 5), self::MINGROUP);
         $starters = is_array($raw['starters'] ?? null) ? array_filter($raw['starters'], is_string(...)) : null;
         $this->starters = $starters === null ? null : array_slice(wording::split(implode("\n", $starters)), 0, self::STARTERS);
     }
@@ -87,10 +101,10 @@ final class settings {
      * A value from a list, or the first of the list.
      *
      * @param mixed $value
-     * @param string[] $allowed
-     * @return string
+     * @param array $allowed
+     * @return string|int
      */
-    private static function one_of(mixed $value, array $allowed): string {
+    private static function one_of(mixed $value, array $allowed): string|int {
         return in_array($value, $allowed, true) ? $value : $allowed[0];
     }
 
@@ -164,7 +178,7 @@ final class settings {
         return [
             self::ONE => $on('expected'),
             self::PLAN => $on('goal', 'expected', 'prep', 'reflection'),
-            self::RESEARCH => $on(...self::PARTS),
+            self::RESEARCH => new self(['parts' => array_fill_keys(self::PARTS, true), 'audience' => self::AUDIENCE_EXPORT]),
         ];
     }
 
@@ -192,7 +206,7 @@ final class settings {
         foreach (self::PARTS as $part) {
             $raw['parts'][$part] = $data->{"prediction_own_$part"} ?? $raw['parts'][$part];
         }
-        foreach (['scale', 'attempts', 'required', 'sharing'] as $name) {
+        foreach (['scale', 'attempts', 'required', 'sharing', 'audience', 'mingroup'] as $name) {
             $raw[$name] = $data->{"prediction_own_$name"} ?? $raw[$name];
         }
         if (isset($data->prediction_own_choices)) {
@@ -220,6 +234,8 @@ final class settings {
             'prediction_own_attempts' => $this->attempts,
             'prediction_own_required' => (int)$this->required,
             'prediction_own_choices' => $this->choices->as_text(),
+            'prediction_own_audience' => $this->audience,
+            'prediction_own_mingroup' => $this->mingroup,
             'prediction_own_sharing' => (int)$this->sharing,
             'prediction_own_starters' => implode("\n", $this->starters ?? self::own_starters()),
         ];
@@ -238,6 +254,8 @@ final class settings {
             'attempts' => $this->attempts,
             'required' => $this->required,
             'choices' => $this->choices->export(),
+            'audience' => $this->audience,
+            'mingroup' => $this->mingroup,
             'sharing' => $this->sharing,
             'starters' => $this->starters,
         ];

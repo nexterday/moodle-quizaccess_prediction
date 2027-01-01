@@ -16,3 +16,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A page with guess and result on one ruler, the difference in words and the sections one by one. It follows the review options of the quiz and the gradebook.
 - A second guess right after handing in, as long as the result has not been seen.
 - A note to oneself, which comes back before the next attempt or before another quiz. Single notes can be shared with the teachers.
+- The own history over all quizzes of a course, with a page of only the notes.
+- Figures of the class: averages, how well the class judged itself, sections and preparation. At least five people, in steps of five, rounded.
+- A file with all answers without names, and a source for the report builder. Students read before they answer who can see it.
+- People and groups who start without being asked, with a reason.
+- Events for answers, exemptions, views of the figures and downloads.

@@ -79,10 +79,12 @@ $PAGE->activityheader->set_attrs(['description' => '', 'hidecompletion' => true]
 if ($comparison->result !== null) {
     second_guess::note_seen((int)$USER->id, 0, $attemptid);
 }
+$history = new moodle_url('/mod/quiz/accessrule/prediction/history.php', ['id' => $attemptobj->get_courseid()]);
 echo $OUTPUT->header();
 echo $OUTPUT->render_from_template('quizaccess_prediction/compare', $comparison->for_template() + [
     'number' => $attemptobj->get_attempt_number(),
     'note' => $form?->render(),
+    'historyurl' => $history->out(false),
     'quizurl' => $attemptobj->view_url()->out(false),
 ]);
 echo $OUTPUT->footer();

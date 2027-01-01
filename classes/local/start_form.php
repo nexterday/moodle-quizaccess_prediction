@@ -68,6 +68,9 @@ final class start_form {
         if ($current && $current->state !== quiz_attempt::NOT_STARTED) {
             return false;
         }
+        if (exemptions::has($this->quiz, (int)$USER->id)) {
+            return false;
+        }
         // A preview always counts as the first attempt, so staff see the form whatever is set here.
         if ($this->settings->attempts === 'all' || $this->quizobj->is_preview_user()) {
             return true;
@@ -78,6 +81,15 @@ final class start_form {
             ['quiz' => $this->quiz->id, 'userid' => $USER->id, 'prepared' => quiz_attempt::NOT_STARTED]
         );
         return $earlier === ($this->settings->attempts === 'later');
+    }
+
+    /**
+     * Who may use the answers, as the form says.
+     *
+     * @return int
+     */
+    public function audience(): int {
+        return $this->settings->audience;
     }
 
     /**
@@ -159,6 +171,8 @@ final class start_form {
             'date' => userdate($note->timemodified, get_string('strftimedate', 'langconfig')),
         ], notes::before_quiz((int)$this->quiz->id, (int)$USER->id));
         return [
+            // The keys are startintro0, startintro1, startintro2.
+            'intro' => get_string("startintro{$this->settings->audience}", 'quizaccess_prediction'),
             'optional' => !$this->settings->required,
             'hasnotes' => (bool)$notes,
             'notes' => $notes,

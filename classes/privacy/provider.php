@@ -51,6 +51,7 @@ class provider implements
             'expectedafter' => 'privacy:metadata:expectedafter',
             'afterdone' => 'privacy:metadata:afterdone',
             'timeseen' => 'privacy:metadata:timeseen',
+            'audience' => 'privacy:metadata:audience',
             'skipped' => 'privacy:metadata:skipped',
             'timecreated' => 'privacy:metadata:timecreated',
         ], 'privacy:metadata:entry');
@@ -70,21 +71,33 @@ class provider implements
             'targetquizid' => 'privacy:metadata:targetquizid',
             'timemodified' => 'privacy:metadata:timemodified',
         ], 'privacy:metadata:note');
+        $collection->add_database_table('quizaccess_prediction_exempt', [
+            'quizid' => 'privacy:metadata:quizid',
+            'userid' => 'privacy:metadata:exemptuserid',
+            'groupid' => 'privacy:metadata:exemptgroupid',
+            'usermodified' => 'privacy:metadata:usermodified',
+            'reason' => 'privacy:metadata:reason',
+            'timemodified' => 'privacy:metadata:timemodified',
+        ], 'privacy:metadata:exempt');
         return $collection;
     }
 
     #[\Override]
     public static function get_contexts_for_userid(int $userid): contextlist {
         $contextlist = new contextlist();
-        $contextlist->add_from_sql(
-            "SELECT ctx.id
-               FROM {context} ctx
-               JOIN {course_modules} cm ON cm.id = ctx.instanceid AND ctx.contextlevel = :level
-               JOIN {modules} m ON m.id = cm.module AND m.name = 'quiz'
-               JOIN {quizaccess_prediction_entry} e ON e.quizid = cm.instance
-              WHERE e.userid = :userid",
-            ['level' => CONTEXT_MODULE, 'userid' => $userid]
-        );
+        $tables = ['entry' => 't.userid = :userid', 'exempt' => 't.userid = :userid OR t.usermodified = :staff'];
+        foreach ($tables as $table => $where) {
+            $params = ['level' => CONTEXT_MODULE, 'userid' => $userid] + ($table === 'exempt' ? ['staff' => $userid] : []);
+            $contextlist->add_from_sql(
+                "SELECT ctx.id
+                   FROM {context} ctx
+                   JOIN {course_modules} cm ON cm.id = ctx.instanceid AND ctx.contextlevel = :level
+                   JOIN {modules} m ON m.id = cm.module AND m.name = 'quiz'
+                   JOIN {quizaccess_prediction_$table} t ON t.quizid = cm.instance
+                  WHERE $where",
+                $params
+            );
+        }
         return $contextlist;
     }
 
@@ -94,6 +107,9 @@ class provider implements
         if ($quizid) {
             $sql = 'SELECT userid FROM {quizaccess_prediction_entry} WHERE quizid = :quizid';
             $userlist->add_from_sql('userid', $sql, ['quizid' => $quizid]);
+            $sql = 'SELECT userid, usermodified FROM {quizaccess_prediction_exempt} WHERE quizid = :quizid';
+            $userlist->add_from_sql('userid', "$sql AND userid > 0", ['quizid' => $quizid]);
+            $userlist->add_from_sql('usermodified', "$sql AND usermodified > 0", ['quizid' => $quizid]);
         }
     }
 
@@ -104,6 +120,7 @@ class provider implements
             if (!$quizid = self::quizid($context)) {
                 continue;
             }
+            self::export_exemptions($context, $quizid, (int)$contextlist->get_user()->id);
             $conditions = ['quizid' => $quizid, 'userid' => $contextlist->get_user()->id];
             $rows = $DB->get_records('quizaccess_prediction_entry', $conditions, 'id');
             if ($rows) {
@@ -116,6 +133,36 @@ class provider implements
                     (object)['entries' => $entries]
                 );
             }
+        }
+    }
+
+    /**
+     * Exports exemptions somebody has got or given.
+     *
+     * @param \context $context
+     * @param int $quizid
+     * @param int $userid
+     */
+    private static function export_exemptions(\context $context, int $quizid, int $userid): void {
+        global $DB;
+        $where = 'quizid = :quizid AND (userid = :userid OR usermodified = :staff)';
+        $rows = $DB->get_records_select(
+            'quizaccess_prediction_exempt',
+            $where,
+            ['quizid' => $quizid, 'userid' => $userid, 'staff' => $userid],
+            'id'
+        );
+        if ($rows) {
+            $exemptions = array_map(fn($row) => (object)[
+                'forme' => transform::yesno($row->userid == $userid),
+                'enteredbyme' => transform::yesno($row->usermodified == $userid),
+                'reason' => $row->reason,
+                'timemodified' => transform::datetime($row->timemodified),
+            ], array_values($rows));
+            writer::with_context($context)->export_data(
+                [get_string('pluginname', 'quizaccess_prediction'), get_string('exemptheading', 'quizaccess_prediction')],
+                (object)['exemptions' => $exemptions]
+            );
         }
     }
 
@@ -146,6 +193,7 @@ class provider implements
                 'shared' => transform::yesno($note->shared),
                 'timemodified' => transform::datetime($note->timemodified),
             ] : null,
+            'audience' => get_string("audience$row->audience", 'quizaccess_prediction'),
             'skipped' => transform::yesno($row->skipped),
             'timecreated' => transform::datetime($row->timecreated),
         ];
