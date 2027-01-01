@@ -14,8 +14,10 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
+use core_block\output\block_contents;
 use mod_quiz\form\preflight_check_form;
 use mod_quiz\local\access_rule_base;
+use mod_quiz\quiz_attempt;
 use mod_quiz\quiz_settings;
 use quizaccess_prediction\local\answer;
 use quizaccess_prediction\local\entries;
@@ -76,6 +78,45 @@ class quizaccess_prediction extends access_rule_base {
             entries::wait((int)$this->quiz->id, (int)$USER->id, $this->answer);
             $this->answer = null;
         }
+    }
+
+    #[\Override]
+    public function description() {
+        global $DB, $USER;
+        // The last attempt that is over; earlier ones are in the own history.
+        $sql = "SELECT qa.id
+                  FROM {quiz_attempts} qa
+                  JOIN {quizaccess_prediction_entry} e ON e.attemptid = qa.id
+                 WHERE qa.quiz = :quiz AND qa.userid = :userid AND qa.state IN (:submitted, :finished)
+              ORDER BY qa.attempt DESC";
+        $params = ['quiz' => $this->quiz->id, 'userid' => $USER->id, 'submitted' => quiz_attempt::SUBMITTED,
+            'finished' => quiz_attempt::FINISHED];
+        $attempts = $DB->get_records_sql($sql, $params, 0, 1);
+        return $attempts ? [self::compare_link((int)array_key_first($attempts))] : [];
+    }
+
+    #[\Override]
+    public function setup_attempt_page($page) {
+        $attemptid = $page->pagetype === 'mod-quiz-review' ? optional_param('attempt', 0, PARAM_INT) : 0;
+        $entry = $attemptid ? entries::for_attempt($attemptid) : null;
+        if ($entry && $entry->userid == $GLOBALS['USER']->id) {
+            $block = new block_contents(['class' => 'block']);
+            $block->title = get_string('pluginname', 'quizaccess_prediction');
+            $block->content = self::compare_link($attemptid);
+            $regions = $page->blocks->get_regions();
+            $page->blocks->add_fake_block($block, reset($regions));
+        }
+    }
+
+    /**
+     * Link to the page with guess and result.
+     *
+     * @param int $attemptid
+     * @return string HTML
+     */
+    private static function compare_link(int $attemptid): string {
+        $url = new moodle_url('/mod/quiz/accessrule/prediction/compare.php', ['attempt' => $attemptid]);
+        return html_writer::link($url, get_string('comparelink', 'quizaccess_prediction'));
     }
 
     #[\Override]

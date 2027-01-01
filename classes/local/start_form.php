@@ -109,17 +109,6 @@ final class start_form {
     }
 
     /**
-     * The scale of this quiz.
-     *
-     * @param bool $section the one for a section, whose marks nobody knows yet
-     * @return scale
-     */
-    private function scale(bool $section = false): scale {
-        $type = $section && $this->settings->scale === scale::MARKS ? scale::PERCENT : $this->settings->scale;
-        return new scale($type, (float)$this->quiz->grade, (int)$this->quiz->decimalpoints);
-    }
-
-    /**
      * Adds the fields.
      *
      * Everything works without JavaScript. The ruler is drawn hidden and shows itself once its script has started.
@@ -131,7 +120,8 @@ final class start_form {
         $mform->addElement('header', 'prediction_header', get_string('startheading', 'quizaccess_prediction'));
         $mform->addElement('html', $OUTPUT->render_from_template('quizaccess_prediction/start', $this->for_template()));
         foreach ($this->values() as $value) {
-            $this->add_value($mform, "prediction_$value", get_string($value, 'quizaccess_prediction'), $this->scale());
+            $label = get_string($value, 'quizaccess_prediction');
+            ruler::add_field($mform, "prediction_$value", $label, $this->settings->scale($this->quiz));
         }
         $ticks = [];
         foreach ($this->choices() as $key => $label) {
@@ -144,7 +134,7 @@ final class start_form {
         if ($this->sections()) {
             $mform->addElement('static', 'prediction_sections', '', get_string('sectionquestion', 'quizaccess_prediction'));
             foreach ($this->sections() as $id => $name) {
-                $this->add_value($mform, "prediction_section_$id", $name, $this->scale(true));
+                ruler::add_field($mform, "prediction_section_$id", $name, $this->settings->section_scale());
             }
         }
         $mform->addElement('checkbox', 'prediction_skip', '', get_string('skip', 'quizaccess_prediction'));
@@ -157,52 +147,22 @@ final class start_form {
     }
 
     /**
-     * Adds one field for a value.
-     *
-     * @param \MoodleQuickForm $mform
-     * @param string $name
-     * @param string $label
-     * @param scale $scale
-     */
-    private function add_value(\MoodleQuickForm $mform, string $name, string $label, scale $scale): void {
-        if ($scale->type === scale::WORDS) {
-            $mform->addElement('select', $name, $label, ['' => get_string('choosedots')] + $scale->words());
-            return;
-        }
-        $unit = $scale->type === scale::MARKS
-            ? get_string('unitmarks', 'quizaccess_prediction', format_float($scale->max(), -1))
-            : get_string('unitpercent', 'quizaccess_prediction');
-        $attributes = ['size' => 6, 'maxlength' => 12, 'inputmode' => 'decimal', 'autocomplete' => 'off'];
-        $mform->addElement('text', $name, "$label $unit", $attributes);
-        $mform->setType($name, PARAM_RAW_TRIMMED);
-    }
-
-    /**
      * What the template needs.
      *
      * @return array
      */
     private function for_template(): array {
-        $scale = $this->scale();
-        $handles = [];
-        foreach ($this->values() as $value) {
-            $handles[$value] = ['name' => $value, 'label' => get_string($value, 'quizaccess_prediction')];
-        }
+        global $USER;
+        $notes = array_map(fn($note) => [
+            'text' => nl2br(s($note->note)),
+            'quiz' => html_entity_decode(wording::line($note->name, $this->quizobj->get_context()), ENT_QUOTES),
+            'date' => userdate($note->timemodified, get_string('strftimedate', 'langconfig')),
+        ], notes::before_quiz((int)$this->quiz->id, (int)$USER->id));
         return [
             'optional' => !$this->settings->required,
-            'ruler' => (bool)$handles,
-            'goal' => $handles['goal'] ?? null,
-            'expected' => $handles['expected'] ?? null,
-            'words' => $scale->type === scale::WORDS,
-            'min' => $scale->type === scale::WORDS ? 10 : 0,
-            'max' => $scale->type === scale::WORDS ? 90 : $scale->max(),
-            'step' => $scale->step(),
-            'pattern' => $scale->type === scale::MARKS
-                ? get_string('outof', 'quizaccess_prediction', ['value' => '#', 'max' => format_float($scale->max(), -1)])
-                : get_string('percentvalue', 'quizaccess_prediction', '#'),
-            'wordlist' => json_encode((object)$scale->words()),
-            'decsep' => get_string('decsep', 'langconfig'),
-            'marks' => $scale->marks(),
+            'hasnotes' => (bool)$notes,
+            'notes' => $notes,
+            'ruler' => $this->values() ? ruler::for_choosing($this->settings->scale($this->quiz), $this->values()) : false,
         ];
     }
 
@@ -220,11 +180,11 @@ final class start_form {
         $values = [];
         $needed = $this->settings->required && !$this->quizobj->is_preview_user();
         foreach ($this->values() as $value) {
-            $values[$value] = $this->read_value($data, "prediction_$value", $this->scale(), $needed, $errors);
+            $values[$value] = ruler::read($data, "prediction_$value", $this->settings->scale($this->quiz), $needed, $errors);
         }
         $sections = [];
         foreach (array_keys($this->sections()) as $id) {
-            $sections[$id] = $this->read_value($data, "prediction_section_$id", $this->scale(true), false, $errors);
+            $sections[$id] = ruler::read($data, "prediction_section_$id", $this->settings->section_scale(), false, $errors);
         }
         $sections = array_filter($sections, fn($value) => $value !== null);
         $prep = array_values(array_filter(array_keys($this->choices()), fn($key) => !empty($data["prediction_prep_$key"])));
@@ -238,32 +198,5 @@ final class start_form {
         $given = array_filter($values, fn($value) => $value !== null);
         $empty = !$given && !$prep && !$sections;
         return [new answer($values['goal'] ?? null, $values['expected'] ?? null, $prep, $sections, $empty), []];
-    }
-
-    /**
-     * Reads one value.
-     *
-     * @param array $data
-     * @param string $name
-     * @param scale $scale
-     * @param bool $needed
-     * @param string[] $errors gets the error, if there is one
-     * @return float|null
-     */
-    private function read_value(array $data, string $name, scale $scale, bool $needed, array &$errors): ?float {
-        $typed = $data[$name] ?? '';
-        // A forged request can send a list here.
-        $typed = is_scalar($typed) ? trim((string)$typed) : '';
-        if ($typed === '') {
-            if ($needed) {
-                $errors[$name] = get_string('errorempty', 'quizaccess_prediction');
-            }
-            return null;
-        }
-        $value = $scale->parse($typed);
-        if ($value === null) {
-            $errors[$name] = get_string('errorrange', 'quizaccess_prediction', format_float($scale->max(), -1));
-        }
-        return $value;
     }
 }

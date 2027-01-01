@@ -139,9 +139,43 @@ final class scale {
      * @return string
      */
     public function number(float $percent): string {
-        $decimals = $this->type === self::MARKS ? max(1, $this->decimals) : 0;
         // Rounded twice: what was typed as 0.575 comes back from the database as 0.57499999.
-        return format_float(round(round($percent * $this->max() / 100, 7), $decimals), $decimals, true, true);
+        $value = round(round($percent * $this->max() / 100, 7), $this->decimals());
+        return format_float($value, $this->decimals(), true, true);
+    }
+
+    /**
+     * A value with the accuracy people see.
+     *
+     * @param float $percent
+     * @return float in the unit of the scale; for words the number of the step
+     */
+    public function rounded(float $percent): float {
+        if ($this->type === self::WORDS) {
+            return max(0, min(4, (int)floor($percent / 20)));
+        }
+        return round(round($percent * $this->max() / 100, 7), $this->decimals());
+    }
+
+    /**
+     * A difference in words, for example "6 points" or "1.5 marks".
+     *
+     * @param float $difference in the unit of the scale
+     * @return string
+     */
+    public function distance(float $difference): string {
+        $unit = $this->type === self::MARKS ? 'mark' : 'point';
+        return $difference == 1 ? get_string($unit, 'quizaccess_prediction')
+            : get_string("{$unit}s", 'quizaccess_prediction', format_float($difference, $this->decimals(), true, true));
+    }
+
+    /**
+     * Decimal places people see.
+     *
+     * @return int
+     */
+    private function decimals(): int {
+        return $this->type === self::MARKS ? max(1, $this->decimals) : 0;
     }
 
     /**

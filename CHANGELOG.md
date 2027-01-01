@@ -13,3 +13,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Questions about preparation and about each section of the quiz.
 - Percent, marks or words as scale, and questions only in chosen attempts.
 - Presets of the plugin and of the site; parts can be switched off for the whole site.
+- A page with guess and result on one ruler, the difference in words and the sections one by one. It follows the review options of the quiz and the gradebook.
+- A second guess right after handing in, as long as the result has not been seen.
+- A note to oneself, which comes back before the next attempt or before another quiz. Single notes can be shared with the teachers.

@@ -1,0 +1,55 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template quizaccess_prediction/ruler
+
+    The ruler with handles to choose one or two values.
+
+    @package    quizaccess_prediction
+    @copyright  2027 Nexterday {@link https://github.com/nexterday}
+    @author     Nexterday
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    The ruler stays hidden until its script has started, which then moves the fields into the slots next to their handles. Without the
+    script, people type into the fields of the form.
+
+    Context variables required for this template:
+    * goal, expected - name and label, or nothing if it is not asked
+    * words, min, max, step, pattern, wordlist, decsep - for the script
+    * marks - text and place of the marks on the ruler
+
+    Example context (json):
+    {"goal": {"name": "goal", "label": "I aim for"}, "expected": {"name": "expected", "label": "I expect"}, "words": false,
+     "min": 0, "max": 100, "step": 1, "pattern": "#%", "wordlist": "{}", "decsep": ".",
+     "marks": [{"text": "0", "at": 0}, {"text": "50", "at": 50}, {"text": "100", "at": 100}]}
+}}
+<div class="prediction-ruler{{#words}} prediction-words{{/words}}" data-region="prediction-ruler" data-pattern="{{pattern}}"
+    data-words="{{wordlist}}" data-decsep="{{decsep}}" data-max="{{max}}" hidden>
+    {{#goal}}
+        <div class="prediction-slot" data-slot="prediction_{{name}}"></div>
+        <input type="range" class="prediction-pin prediction-goal" data-for="prediction_{{name}}" aria-label="{{label}}"
+            min="{{min}}" max="{{max}}" step="{{step}}">
+    {{/goal}}
+    <div class="prediction-scale" aria-hidden="true">
+        {{#marks}}<span class="prediction-mark" style="inset-inline-start: {{at}}%">{{text}}</span>{{/marks}}
+    </div>
+    {{#expected}}
+        <input type="range" class="prediction-pin prediction-expected" data-for="prediction_{{name}}" aria-label="{{label}}"
+            min="{{min}}" max="{{max}}" step="{{step}}">
+        <div class="prediction-slot" data-slot="prediction_{{name}}"></div>
+    {{/expected}}
+</div>

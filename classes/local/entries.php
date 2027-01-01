@@ -165,6 +165,9 @@ final class entries {
             [$in, $inparams] = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED, 'u', true, 0);
             $where .= " AND userid $in";
             $params += $inparams;
+        } else {
+            // Notes of other quizzes that should come back before this one.
+            $DB->set_field('quizaccess_prediction_note', 'targetquizid', notes::NEVER, ['targetquizid' => $quizid]);
         }
         self::delete_rows($where, $params);
     }
@@ -199,7 +202,7 @@ final class entries {
      */
     private static function delete_rows(string $where, array $params): void {
         global $DB;
-        foreach (['section', 'prep'] as $part) {
+        foreach (['section', 'prep', 'note'] as $part) {
             $entries = "SELECT id FROM {quizaccess_prediction_entry} WHERE $where";
             $DB->delete_records_select("quizaccess_prediction_$part", "entryid IN ($entries)", $params);
         }

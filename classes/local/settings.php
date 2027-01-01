@@ -38,11 +38,14 @@ final class settings {
     /** @var string Chosen by the teacher part by part. */
     public const OWN = 'own';
     /** @var string[] Parts that can be switched on and off. */
-    public const PARTS = ['goal', 'expected', 'prep', 'sections'];
+    public const PARTS = ['goal', 'expected', 'prep', 'sections', 'after', 'reflection'];
     /** @var string[] Parts of which at least one has to be on. */
     public const CORE = ['goal', 'expected', 'prep'];
     /** @var string[] In which attempts the questions come. */
     public const ATTEMPTS = ['all', 'first', 'later'];
+
+    /** @var int How many beginnings for a note there can be. */
+    public const STARTERS = 3;
 
     /** @var bool[] Which parts are on, before the site has its say. */
     private array $parts = [];
@@ -54,6 +57,10 @@ final class settings {
     public readonly string $attempts;
     /** @var choices Ways to prepare. */
     public readonly choices $choices;
+    /** @var bool Whether students can share single notes. */
+    public readonly bool $sharing;
+    /** @var string[]|null Beginnings for the note, null for those of the plugin. */
+    private readonly ?array $starters;
 
     /**
      * Creates settings and puts everything that is unknown or out of range back to a safe value.
@@ -71,6 +78,9 @@ final class settings {
         $this->attempts = self::one_of($raw['attempts'] ?? null, self::ATTEMPTS);
         $this->required = !isset($raw['required']) || !empty($raw['required']);
         $this->choices = isset($raw['choices']) ? choices::clean($raw['choices']) : choices::standard();
+        $this->sharing = !isset($raw['sharing']) || !empty($raw['sharing']);
+        $starters = is_array($raw['starters'] ?? null) ? array_filter($raw['starters'], is_string(...)) : null;
+        $this->starters = $starters === null ? null : array_slice(wording::split(implode("\n", $starters)), 0, self::STARTERS);
     }
 
     /**
@@ -106,6 +116,45 @@ final class settings {
     }
 
     /**
+     * The scale of a quiz with these settings.
+     *
+     * @param \stdClass $quiz
+     * @return scale
+     */
+    public function scale(\stdClass $quiz): scale {
+        return new scale($this->scale, (float)$quiz->grade, (int)$quiz->decimalpoints);
+    }
+
+    /**
+     * The scale for a section. Before the attempt, nobody knows how many marks it has.
+     *
+     * @return scale
+     */
+    public function section_scale(): scale {
+        return new scale($this->scale === scale::MARKS ? scale::PERCENT : $this->scale);
+    }
+
+    /**
+     * Beginnings for the note.
+     *
+     * @param \context $context
+     * @return string[] HTML
+     */
+    public function starters(\context $context): array {
+        return $this->starters === null ? array_map(s(...), self::own_starters())
+            : array_map(fn($text) => wording::line($text, $context), $this->starters);
+    }
+
+    /**
+     * The beginnings that come with the plugin.
+     *
+     * @return string[]
+     */
+    private static function own_starters(): array {
+        return array_map(fn($number) => get_string("starter$number", 'quizaccess_prediction'), range(1, self::STARTERS));
+    }
+
+    /**
      * The settings that come with the plugin.
      *
      * @return settings[] by name
@@ -114,7 +163,7 @@ final class settings {
         $on = fn(string ...$parts) => new self(['parts' => array_fill_keys($parts, true)]);
         return [
             self::ONE => $on('expected'),
-            self::PLAN => $on('goal', 'expected', 'prep'),
+            self::PLAN => $on('goal', 'expected', 'prep', 'reflection'),
             self::RESEARCH => $on(...self::PARTS),
         ];
     }
@@ -143,11 +192,15 @@ final class settings {
         foreach (self::PARTS as $part) {
             $raw['parts'][$part] = $data->{"prediction_own_$part"} ?? $raw['parts'][$part];
         }
-        foreach (['scale', 'attempts', 'required'] as $name) {
+        foreach (['scale', 'attempts', 'required', 'sharing'] as $name) {
             $raw[$name] = $data->{"prediction_own_$name"} ?? $raw[$name];
         }
         if (isset($data->prediction_own_choices)) {
             $raw['choices'] = $this->choices->edit($data->prediction_own_choices)->export();
+        }
+        if (isset($data->prediction_own_starters)) {
+            $typed = wording::split($data->prediction_own_starters);
+            $raw['starters'] = $typed === self::own_starters() ? null : $typed;
         }
         return new self($raw);
     }
@@ -167,6 +220,8 @@ final class settings {
             'prediction_own_attempts' => $this->attempts,
             'prediction_own_required' => (int)$this->required,
             'prediction_own_choices' => $this->choices->as_text(),
+            'prediction_own_sharing' => (int)$this->sharing,
+            'prediction_own_starters' => implode("\n", $this->starters ?? self::own_starters()),
         ];
     }
 
@@ -183,6 +238,8 @@ final class settings {
             'attempts' => $this->attempts,
             'required' => $this->required,
             'choices' => $this->choices->export(),
+            'sharing' => $this->sharing,
+            'starters' => $this->starters,
         ];
     }
 

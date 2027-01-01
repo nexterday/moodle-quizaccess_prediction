@@ -17,6 +17,7 @@
 namespace quizaccess_prediction;
 
 use quizaccess_prediction\local\entries;
+use quizaccess_prediction\local\second_guess;
 
 /**
  * Reacts to events of Moodle.
@@ -34,5 +35,29 @@ class observer {
      */
     public static function course_reset_ended(\core\event\course_reset_ended $event): void {
         entries::delete_orphans_in_course((int)$event->courseid);
+    }
+
+    /**
+     * Notes that somebody has seen the own result in the review, on the page or in the app.
+     *
+     * @param \mod_quiz\event\attempt_reviewed $event
+     */
+    public static function attempt_reviewed(\mod_quiz\event\attempt_reviewed $event): void {
+        if ($event->relateduserid == $event->userid) {
+            second_guess::note_seen((int)$event->userid, 0, (int)$event->objectid);
+        }
+    }
+
+    /**
+     * Notes that somebody has seen the own results in the gradebook.
+     *
+     * @param \core\event\grade_report_viewed $event
+     */
+    public static function grade_report_viewed(\core\event\grade_report_viewed $event): void {
+        if ($event->relateduserid == $event->userid) {
+            // The overview lists all courses.
+            $course = $event->courseid == SITEID ? 0 : (int)$event->courseid;
+            second_guess::note_seen((int)$event->userid, $event->component === 'gradereport_user' ? $course : 0);
+        }
     }
 }

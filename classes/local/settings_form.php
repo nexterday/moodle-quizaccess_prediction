@@ -97,7 +97,11 @@ final class settings_form {
         $mform->addElement('textarea', 'prediction_own_choices', $name('choices'), ['rows' => 6, 'cols' => 50]);
         $mform->setType('prediction_own_choices', PARAM_RAW_TRIMMED);
         $mform->addHelpButton('prediction_own_choices', 'choices', 'quizaccess_prediction');
+        $mform->addElement('textarea', 'prediction_own_starters', $name('starters'), ['rows' => 3, 'cols' => 50]);
+        $mform->setType('prediction_own_starters', PARAM_RAW_TRIMMED);
+        $mform->addHelpButton('prediction_own_starters', 'starters', 'quizaccess_prediction');
         $options = [
+            'sharing' => [1 => $name('noteschoice'), 0 => $name('notesprivate')],
             'scale' => [
                 scale::PERCENT => $name('scalepercent'),
                 scale::MARKS => $name('scalemarks'),
@@ -107,14 +111,16 @@ final class settings_form {
             'attempts' => ['all' => $name('attemptsall'), 'first' => $name('attemptsfirst'), 'later' => $name('attemptslater')],
         ];
         foreach ($options as $field => $menu) {
-            $mform->addElement('select', "prediction_own_$field", $name($field), $menu);
+            $mform->addElement('select', "prediction_own_$field", $name($field === 'sharing' ? 'notes' : $field), $menu);
         }
         $mform->hideIf('prediction_own_choices', 'prediction_own_prep', 'notchecked');
+        $mform->hideIf('prediction_own_starters', 'prediction_own_reflection', 'notchecked');
+        $mform->hideIf('prediction_own_sharing', 'prediction_own_reflection', 'notchecked');
         foreach ($values->form_values() as $field => $value) {
             $mform->setDefault($field, $value);
         }
         if ($onlyown) {
-            foreach (['parts', 'choices', ...array_keys($options)] as $field) {
+            foreach (['parts', 'choices', 'starters', ...array_keys($options)] as $field) {
                 $mform->hideIf("prediction_own_$field", 'prediction_preset', 'neq', settings::OWN);
             }
         }
@@ -139,6 +145,12 @@ final class settings_form {
             } else if (max(array_map(\core_text::strlen(...), $lines)) > 300) {
                 $errors['prediction_own_choices'] = get_string('errorlong', 'quizaccess_prediction', 300);
             }
+        }
+        $starters = wording::split($data['prediction_own_starters'] ?? '', PHP_INT_MAX);
+        if (count($starters) > settings::STARTERS) {
+            $errors['prediction_own_starters'] = get_string('errorstarters', 'quizaccess_prediction', settings::STARTERS);
+        } else if (max([0, ...array_map(\core_text::strlen(...), $starters)]) > 300) {
+            $errors['prediction_own_starters'] = get_string('errorlong', 'quizaccess_prediction', 300);
         }
         return $errors;
     }
