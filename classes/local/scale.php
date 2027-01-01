@@ -29,6 +29,12 @@ final class scale {
     public const PERCENT = 'percent';
     /** @var string Marks, as the quiz shows them. */
     public const MARKS = 'marks';
+    /** @var string Five steps in words. */
+    public const WORDS = 'words';
+    /** @var string[] All scales. */
+    public const TYPES = [self::PERCENT, self::MARKS, self::WORDS];
+    /** @var int[] What the five words stand for, in percent: the middle of each fifth. */
+    private const STEPS = [10, 30, 50, 70, 90];
 
     /**
      * Creates a scale.
@@ -57,6 +63,36 @@ final class scale {
     }
 
     /**
+     * How far one step of the ruler goes.
+     *
+     * The best result must be one of the steps, also for a quiz that is marked out of 7.25.
+     *
+     * @return float
+     */
+    public function step(): float {
+        if ($this->type !== self::MARKS) {
+            return $this->type === self::WORDS ? 20 : 1;
+        }
+        $step = $this->grade <= 10 ? 0.1 : ($this->grade <= 50 ? 0.5 : 1);
+        $steps = $this->grade / $step;
+        return abs($steps - round($steps)) < 0.0001 ? $step : $this->grade / 100;
+    }
+
+    /**
+     * The words of the scale.
+     *
+     * @return string[] by percent, empty for the other scales
+     */
+    public function words(): array {
+        $words = [];
+        foreach ($this->type === self::WORDS ? self::STEPS : [] as $step) {
+            // The keys are word10 to word90.
+            $words[$step] = get_string("word$step", 'quizaccess_prediction');
+        }
+        return $words;
+    }
+
+    /**
      * Reads a typed number.
      *
      * Decimal point and decimal comma both work. What can be read in two ways, such as "1,000", is refused, and so is
@@ -67,11 +103,11 @@ final class scale {
      */
     public function parse(string $typed): ?float {
         $typed = trim(str_replace(["\u{00A0}", '%'], [' ', ''], $typed));
-        if (!preg_match('/^\d{1,6}(?:\.\d{1,5}|,\d{1,2}|,\d{4,5})?$/', $typed)) {
+        if (!preg_match('/^\d{1,6}(?:\.\d{1,5}|,\d{1,2}|,\d{4,5})?$/D', $typed)) {
             return null;
         }
         $value = (float)str_replace(',', '.', $typed);
-        if ($value > $this->max() || $this->max() <= 0) {
+        if ($value > $this->max() || $this->max() <= 0 || ($this->type === self::WORDS && !in_array($value, self::STEPS))) {
             return null;
         }
         return $value / $this->max() * 100;
@@ -81,9 +117,12 @@ final class scale {
      * A value for people.
      *
      * @param float $percent
-     * @return string for example "72%" or "7.2 out of 10"
+     * @return string for example "72%", "7.2 out of 10" or "Most of it"
      */
     public function format(float $percent): string {
+        if ($this->type === self::WORDS) {
+            return $this->words()[self::STEPS[max(0, min(4, (int)floor($percent / 20)))]];
+        }
         if ($this->type === self::MARKS) {
             return get_string('outof', 'quizaccess_prediction', (object)[
                 'value' => $this->number($percent),
@@ -103,5 +142,21 @@ final class scale {
         $decimals = $this->type === self::MARKS ? max(1, $this->decimals) : 0;
         // Rounded twice: what was typed as 0.575 comes back from the database as 0.57499999.
         return format_float(round(round($percent * $this->max() / 100, 7), $decimals), $decimals, true, true);
+    }
+
+    /**
+     * What stands on the ruler.
+     *
+     * @return array[] text and place in percent
+     */
+    public function marks(): array {
+        $marks = [];
+        foreach ($this->words() as $step => $word) {
+            $marks[] = ['text' => $word, 'at' => $step];
+        }
+        foreach ($marks ? [] : [0, 25, 50, 75, 100] as $at) {
+            $marks[] = ['text' => format_float($at * $this->max() / 100, 2, true, true), 'at' => $at];
+        }
+        return $marks;
     }
 }

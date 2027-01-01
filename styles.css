@@ -1,0 +1,228 @@
+/*
+This file is part of Moodle - https://moodle.org/
+
+Moodle is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Moodle is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+Look of the ruler. All colours come from the theme, so dark mode and own themes work.
+
+@package    quizaccess_prediction
+@copyright  2027 Nexterday {@link https://github.com/nexterday}
+@author     Nexterday
+@license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+*/
+.prediction-ruler {
+    --prediction-pin: 1.75rem;
+    max-width: 34rem;
+    margin-bottom: 1rem;
+    padding-inline: calc(var(--prediction-pin) / 2);
+}
+
+/* The dialogue of the quiz is 600 pixels wide on every screen, so a phone would cut off half of this form. */
+@media (max-width: 600px) {
+    .moodle-dialogue-base .moodle-dialogue.mod_quiz_preflight_popup:has(.prediction-start) {
+        inset-inline: 0;
+        width: 100%;
+    }
+}
+
+/* The row of a value: label on one side, a short field on the other, an error below. */
+#mod_quiz_preflight_form .prediction-slot .fitem,
+#mod_quiz_preflight_form .fitem[id^="fitem_id_prediction_section_"] {
+    flex-wrap: nowrap;
+    gap: 1rem;
+    align-items: center;
+    max-width: 34rem;
+    margin-bottom: 0.5rem;
+}
+
+#mod_quiz_preflight_form .prediction-slot .fitem {
+    margin-bottom: 0;
+    margin-inline: calc(var(--prediction-pin) / -2);
+}
+
+#mod_quiz_preflight_form .prediction-slot .fitem > div,
+#mod_quiz_preflight_form .fitem[id^="fitem_id_prediction_section_"] > div {
+    flex: 1 1 0;
+    width: auto;
+    max-width: none;
+    margin: 0;
+}
+
+#mod_quiz_preflight_form .prediction-slot .fitem > .felement,
+#mod_quiz_preflight_form .fitem[id^="fitem_id_prediction_section_"] > .felement {
+    flex: 0 1 auto;
+    flex-direction: column;
+    align-items: flex-end;
+    max-width: 60%;
+}
+
+#mod_quiz_preflight_form .prediction-slot input,
+#mod_quiz_preflight_form .fitem[id^="fitem_id_prediction_section_"] input {
+    width: 6rem;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+}
+
+/* The scale lies between the two handles and has its marks on both edges, like a ruler. */
+.prediction-scale {
+    position: relative;
+    height: 2.25rem;
+    border: 1px solid var(--bs-border-color);
+    background-color: var(--bs-tertiary-bg);
+    background-image:
+        repeating-linear-gradient(to right, var(--bs-secondary-color) 0 1px, transparent 1px 5%),
+        repeating-linear-gradient(to right, var(--bs-secondary-color) 0 1px, transparent 1px 5%);
+    background-repeat: no-repeat;
+    background-size: 100% 0.35rem;
+    background-position: top, bottom;
+}
+
+.prediction-mark {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 0.875rem;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--bs-body-color);
+}
+
+[dir="rtl"] .prediction-mark {
+    transform: translate(50%, -50%);
+}
+
+.prediction-mark:first-child {
+    transform: translateY(-50%);
+    padding-inline-start: 0.35rem;
+}
+
+.prediction-mark:last-child {
+    transform: translate(-100%, -50%);
+    padding-inline-end: 0.35rem;
+}
+
+[dir="rtl"] .prediction-mark:first-child {
+    transform: translateY(-50%);
+}
+
+[dir="rtl"] .prediction-mark:last-child {
+    transform: translate(100%, -50%);
+}
+
+.prediction-pin {
+    display: block;
+    width: calc(100% + var(--prediction-pin));
+    height: 2.25rem;
+    margin: 0 calc(var(--prediction-pin) / -2);
+    background: transparent;
+    appearance: none;
+    cursor: pointer;
+}
+
+.prediction-pin:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: -1px;
+    border-radius: 0.5rem;
+}
+
+.prediction-pin::-webkit-slider-runnable-track {
+    height: 100%;
+    background: transparent;
+}
+
+.prediction-pin::-moz-range-track {
+    height: 100%;
+    background: transparent;
+}
+
+/* A pin whose corner points at the scale: down for the goal, up for the expected result. */
+.prediction-pin::-webkit-slider-thumb {
+    appearance: none;
+    box-sizing: border-box;
+    width: var(--prediction-pin);
+    height: var(--prediction-pin);
+    border: 2px solid var(--bs-primary);
+    border-radius: 50% 50% 0;
+    background: var(--bs-primary);
+    transform: rotate(45deg) scale(0.82);
+}
+
+.prediction-pin::-moz-range-thumb {
+    box-sizing: border-box;
+    width: var(--prediction-pin);
+    height: var(--prediction-pin);
+    border: 2px solid var(--bs-primary);
+    border-radius: 50% 50% 0;
+    background: var(--bs-primary);
+    transform: rotate(45deg) scale(0.82);
+}
+
+.prediction-expected::-webkit-slider-thumb {
+    margin-top: 0.5rem;
+    border-color: var(--bs-body-color);
+    border-radius: 0 50% 50%;
+    background: var(--bs-body-color);
+}
+
+.prediction-expected::-moz-range-thumb {
+    border-color: var(--bs-body-color);
+    border-radius: 0 50% 50%;
+    background: var(--bs-body-color);
+}
+
+/* Nothing chosen yet: an empty pin. */
+.prediction-unset::-webkit-slider-thumb {
+    border-style: dashed;
+    background: var(--bs-body-bg);
+}
+
+.prediction-unset::-moz-range-thumb {
+    border-style: dashed;
+    background: var(--bs-body-bg);
+}
+
+.prediction-pin:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+/* The five words stand in the middle of their fifth, so the handles run from the first middle to the last one. */
+.prediction-words .prediction-pin {
+    width: calc(80% + var(--prediction-pin));
+    margin-inline: calc(10% - var(--prediction-pin) / 2);
+}
+
+.prediction-words .prediction-scale {
+    height: 3rem;
+    background-image: repeating-linear-gradient(to right, var(--bs-border-color) 0 1px, transparent 1px 20%);
+    background-size: 100% 100%;
+}
+
+.prediction-words .prediction-mark {
+    width: 20%;
+    padding: 0 0.15rem;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    white-space: normal;
+}
+
+[dir="rtl"] .prediction-words .prediction-mark {
+    transform: translate(50%, -50%);
+}
+
+@media (max-width: 30rem) {
+    .prediction-words .prediction-mark {
+        font-size: 0.75rem;
+    }
+}

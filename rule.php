@@ -19,7 +19,9 @@ use mod_quiz\local\access_rule_base;
 use mod_quiz\quiz_settings;
 use quizaccess_prediction\local\answer;
 use quizaccess_prediction\local\entries;
+use quizaccess_prediction\local\presets;
 use quizaccess_prediction\local\settings;
+use quizaccess_prediction\local\settings_form;
 use quizaccess_prediction\local\start_form;
 
 /**
@@ -33,6 +35,8 @@ use quizaccess_prediction\local\start_form;
 class quizaccess_prediction extends access_rule_base {
     /** @var answer|null The accepted answer, from the check until the quiz says that all rules agree. */
     private ?answer $answer = null;
+    /** @var start_form|null The part of the start form, once it was needed. */
+    private ?start_form $form = null;
 
     #[\Override]
     public static function make(quiz_settings $quizobj, $timenow, $canignoretimelimits) {
@@ -45,7 +49,7 @@ class quizaccess_prediction extends access_rule_base {
      * @return start_form
      */
     private function form(): start_form {
-        return new start_form($this->quizobj);
+        return $this->form ??= new start_form($this->quizobj);
     }
 
     #[\Override]
@@ -77,16 +81,15 @@ class quizaccess_prediction extends access_rule_base {
     #[\Override]
     public static function add_settings_form_fields(mod_quiz_mod_form $quizform, MoodleQuickForm $mform) {
         // Without the field nothing is saved, so the setting stays as it is for people who may not change it.
-        if (!has_capability('quizaccess/prediction:manage', $quizform->get_context())) {
-            return;
+        if (has_capability('quizaccess/prediction:manage', $quizform->get_context())) {
+            settings_form::add_to_quiz($mform, (int)$quizform->get_instance());
         }
-        $mform->addElement('select', 'prediction_preset', get_string('pluginname', 'quizaccess_prediction'), [
-            settings::OFF => get_string('presetoff', 'quizaccess_prediction'),
-            settings::ONE => get_string('presetone', 'quizaccess_prediction'),
-            settings::PLAN => get_string('presetplan', 'quizaccess_prediction'),
-        ]);
-        $mform->addHelpButton('prediction_preset', 'preset', 'quizaccess_prediction');
-        $mform->setDefault('prediction_preset', settings::OFF);
+    }
+
+    #[\Override]
+    public static function validate_settings_form_fields(array $errors, array $data, $files, mod_quiz_mod_form $quizform) {
+        $own = ($data['prediction_preset'] ?? '') === settings::OWN && isset($data['prediction_own_scale']);
+        return $errors + ($own ? settings_form::validate($data) : []);
     }
 
     #[\Override]
@@ -96,13 +99,21 @@ class quizaccess_prediction extends access_rule_base {
         if (!isset($quiz->prediction_preset)) {
             return;
         }
-        $row = $DB->get_record('quizaccess_prediction', ['quizid' => $quiz->id]) ?: (object)['quizid' => $quiz->id];
-        $preset = settings::presets()[$quiz->prediction_preset] ?? null;
-        $row->preset = $preset ? $quiz->prediction_preset : settings::OFF;
-        $row->config = ($preset ?? settings::from_json($row->config ?? null))->to_json();
+        $row = $DB->get_record('quizaccess_prediction', ['quizid' => $quiz->id])
+            ?: (object)['quizid' => $quiz->id, 'preset' => settings::OFF, 'config' => null];
+        $chosen = $quiz->prediction_preset;
+        $old = settings::from_json($row->config);
+        $new = $chosen === settings::OWN ? $old->with_form($quiz) : (presets::all()[$chosen] ?? null);
+        if ($new) {
+            $row->preset = $chosen;
+            $row->config = $new->to_json();
+        } else if ($chosen !== $row->preset) {
+            // Off, or something nobody knows. The settings are kept for the case that it is switched on again.
+            $row->preset = settings::OFF;
+        }
         if (isset($row->id)) {
             $DB->update_record('quizaccess_prediction', $row);
-        } else if ($preset) {
+        } else if ($row->preset !== settings::OFF) {
             $DB->insert_record('quizaccess_prediction', $row);
         }
     }

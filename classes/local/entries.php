@@ -49,18 +49,40 @@ final class entries {
             'skipped' => (int)$answer->skipped,
             'timecreated' => \core\di::get(\core\clock::class)->time(),
         ]);
-        $row->id = $DB->get_field('quizaccess_prediction_entry', 'id', $key);
-        if (!$row->id) {
+        $id = self::write($key, $row);
+        foreach (['section', 'prep'] as $part) {
+            $DB->delete_records("quizaccess_prediction_$part", ['entryid' => $id]);
+        }
+        foreach ($answer->sections as $sectionid => $expected) {
+            $section = ['entryid' => $id, 'sectionid' => $sectionid, 'expected' => $expected];
+            $DB->insert_record('quizaccess_prediction_section', (object)$section);
+        }
+        foreach ($answer->prep as $choice) {
+            $DB->insert_record('quizaccess_prediction_prep', (object)['entryid' => $id, 'choice' => $choice]);
+        }
+    }
+
+    /**
+     * Writes the row of a waiting entry, new or over the old one.
+     *
+     * @param array $key
+     * @param \stdClass $row
+     * @return int its id
+     */
+    private static function write(array $key, \stdClass $row): int {
+        global $DB;
+        $id = $DB->get_field('quizaccess_prediction_entry', 'id', $key);
+        if (!$id) {
             try {
-                unset($row->id);
-                $DB->insert_record('quizaccess_prediction_entry', $row);
-                return;
+                return $DB->insert_record('quizaccess_prediction_entry', $row);
             } catch (\dml_write_exception $e) {
                 // A second click was faster. Its row is replaced below.
-                $row->id = $DB->get_field('quizaccess_prediction_entry', 'id', $key, MUST_EXIST);
+                $id = $DB->get_field('quizaccess_prediction_entry', 'id', $key, MUST_EXIST);
             }
         }
+        $row->id = $id;
         $DB->update_record('quizaccess_prediction_entry', $row);
+        return (int)$id;
     }
 
     /**
@@ -95,6 +117,29 @@ final class entries {
     public static function for_attempt(int $attemptid): ?\stdClass {
         global $DB;
         return $DB->get_record('quizaccess_prediction_entry', ['attemptid' => $attemptid]) ?: null;
+    }
+
+    /**
+     * The ways to prepare somebody has ticked.
+     *
+     * @param int $entryid
+     * @return string[] keys
+     */
+    public static function prep(int $entryid): array {
+        global $DB;
+        return $DB->get_fieldset('quizaccess_prediction_prep', 'choice', ['entryid' => $entryid]);
+    }
+
+    /**
+     * What somebody expects for the sections.
+     *
+     * @param int $entryid
+     * @return float[] percent by id of the section
+     */
+    public static function sections(int $entryid): array {
+        global $DB;
+        $rows = $DB->get_records_menu('quizaccess_prediction_section', ['entryid' => $entryid], 'id', 'sectionid, expected');
+        return array_map(floatval(...), $rows);
     }
 
     /**
@@ -154,6 +199,10 @@ final class entries {
      */
     private static function delete_rows(string $where, array $params): void {
         global $DB;
+        foreach (['section', 'prep'] as $part) {
+            $entries = "SELECT id FROM {quizaccess_prediction_entry} WHERE $where";
+            $DB->delete_records_select("quizaccess_prediction_$part", "entryid IN ($entries)", $params);
+        }
         $DB->delete_records_select('quizaccess_prediction_entry', $where, $params);
     }
 }

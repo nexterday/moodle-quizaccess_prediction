@@ -77,6 +77,14 @@ final class settings_test extends prediction_testcase {
         $this->assertSame('4.5', $scale->number(75.0));
         $this->assertSame('73%', (new scale(scale::PERCENT))->format(72.5));
         $this->assertNull((new scale(scale::MARKS, 0.0))->parse('0'));
+        // The best result is always one of the steps of the ruler.
+        foreach ([6.0 => 0.1, 20.0 => 0.5, 90.0 => 1.0] as $grade => $step) {
+            $this->assertEqualsWithDelta($step, (new scale(scale::MARKS, $grade))->step(), 0.0001);
+        }
+        $this->assertEqualsWithDelta(0.0725, (new scale(scale::MARKS, 7.25))->step(), 0.0001);
+        $words = new scale(scale::WORDS);
+        $this->assertSame(['Very little of it', 'Nearly all of it'], [$words->format(0.0), $words->format(100.0)]);
+        $this->assertCount(5, $words->marks());
     }
 
     public function test_unknown_values_fall_back(): void {
