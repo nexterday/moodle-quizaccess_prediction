@@ -53,6 +53,22 @@ A pass ends with `OK` and names no skipped test. The browser tests run with the 
 - [ ] TP-16 Marks as scale in a quiz with maximum grade 7.25: the handle reaches 7.25.
 - [ ] TP-17 A quiz with two sections, one without a heading: it is called by its number. A section without marks is not asked.
 
+## After the attempt
+
+- [ ] TP-50 In a quiz with *Everything*: hand in. Before the review, one question asks for the result again. Answer: the review opens.
+- [ ] TP-51 Hand in again and press *I would rather not say*. The question does not come back.
+- [ ] TP-52 Hand in, open the gradebook in another tab before answering, then reload. The question is gone, because the result has been seen.
+- [ ] TP-53 Open *Compare your guess with your result* from the start page of the quiz and from the review. Goal, guess and result stand on one ruler, and
+  the difference is a sentence that fits the figures.
+- [ ] TP-54 Take *Marks* out of the review options of the quiz. The page shows the guess and says that the result is not shown yet, without a reason.
+- [ ] TP-55 Show the marks again, but hide the grade item in the gradebook. Same as before.
+- [ ] TP-56 Change a mark by hand or regrade. The page shows the new result at once.
+- [ ] TP-57 Write a note with one of the beginnings, choose *Before my next attempt at this quiz*, and start again. The note stands above the ruler.
+- [ ] TP-58 Choose another quiz of the course for the note. It comes back there and not here.
+- [ ] TP-59 Type `<script>alert(1)</script>` and `p<0.05` as a note. Both are shown as typed.
+- [ ] TP-60 Empty the note and save. It is gone.
+- [ ] TP-61 Open the address of the page with the number of an attempt of somebody else, as a student and as a teacher. Both are refused.
+
 ## Settings
 
 - [ ] TP-40 Choose *Learn to plan*, then *Own settings*: the fields start with the values of the preset.

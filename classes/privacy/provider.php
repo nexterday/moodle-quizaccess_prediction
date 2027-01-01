@@ -24,6 +24,7 @@ use core_privacy\local\request\transform;
 use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
 use quizaccess_prediction\local\entries;
+use quizaccess_prediction\local\notes;
 use quizaccess_prediction\local\sections;
 use quizaccess_prediction\local\settings;
 
@@ -47,6 +48,9 @@ class provider implements
             'attemptid' => 'privacy:metadata:attemptid',
             'goal' => 'privacy:metadata:goal',
             'expected' => 'privacy:metadata:expected',
+            'expectedafter' => 'privacy:metadata:expectedafter',
+            'afterdone' => 'privacy:metadata:afterdone',
+            'timeseen' => 'privacy:metadata:timeseen',
             'skipped' => 'privacy:metadata:skipped',
             'timecreated' => 'privacy:metadata:timecreated',
         ], 'privacy:metadata:entry');
@@ -59,6 +63,13 @@ class provider implements
             'entryid' => 'privacy:metadata:entryid',
             'choice' => 'privacy:metadata:choice',
         ], 'privacy:metadata:prep');
+        $collection->add_database_table('quizaccess_prediction_note', [
+            'entryid' => 'privacy:metadata:entryid',
+            'note' => 'privacy:metadata:notetext',
+            'shared' => 'privacy:metadata:shared',
+            'targetquizid' => 'privacy:metadata:targetquizid',
+            'timemodified' => 'privacy:metadata:timemodified',
+        ], 'privacy:metadata:note');
         return $collection;
     }
 
@@ -117,6 +128,7 @@ class provider implements
      * @return \stdClass
      */
     private static function entry(\stdClass $row, array $labels, array $names): \stdClass {
+        $note = notes::of_entry((int)$row->id);
         $sections = [];
         foreach (entries::sections((int)$row->id) as $id => $expected) {
             $sections[] = (object)['section' => $names[$id] ?? $id, 'expected' => $expected];
@@ -127,6 +139,13 @@ class provider implements
             'expected' => $row->expected === null ? null : (float)$row->expected,
             'preparation' => array_map(fn($key) => $labels[$key] ?? $key, entries::prep((int)$row->id)),
             'sections' => $sections,
+            'expectedafter' => $row->expectedafter === null ? null : (float)$row->expectedafter,
+            'timeseen' => $row->timeseen ? transform::datetime($row->timeseen) : null,
+            'note' => $note ? (object)[
+                'text' => $note->note,
+                'shared' => transform::yesno($note->shared),
+                'timemodified' => transform::datetime($note->timemodified),
+            ] : null,
             'skipped' => transform::yesno($row->skipped),
             'timecreated' => transform::datetime($row->timecreated),
         ];

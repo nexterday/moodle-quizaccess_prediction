@@ -76,7 +76,7 @@ final class presets_test extends prediction_testcase {
         ];
         $quiz = $this->quiz($own);
         $settings = $this->of((int)$quiz->id);
-        $this->assertSame([false, true, true, false], array_map($settings->has(...), settings::PARTS));
+        $this->assertSame(['expected', 'prep'], array_values(array_filter(settings::PARTS, $settings->has(...))));
         $this->assertSame(['marks', 'later', false], [$settings->scale, $settings->attempts, $settings->required]);
         $expected = array_diff_key($own, ['prediction_preset' => 0]);
         $this->assertEquals($expected, array_intersect_key($settings->form_values(), $own));

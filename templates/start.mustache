@@ -17,44 +17,33 @@
 {{!
     @template quizaccess_prediction/start
 
-    Introduction and ruler in the start form of a quiz.
+    Introduction, own notes and ruler in the start form of a quiz.
 
     @package    quizaccess_prediction
     @copyright  2027 Nexterday {@link https://github.com/nexterday}
     @author     Nexterday
     @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
 
-    The ruler stays hidden until its script has started, which then moves the two fields into the slots next to their handles.
-    Without the script, people type into the fields below.
-
     Context variables required for this template:
     * optional - whether the quiz opens without an answer
-    * ruler - whether there is a value to choose on it
-    * goal, expected - name and label, or nothing if the quiz does not ask for it
-    * words, min, max, step, pattern, wordlist, decsep - for the script
-    * marks - text and place of the marks on the ruler
+    * hasnotes, notes - own notes from earlier: text (HTML, already escaped), quiz, date
+    * ruler - see the template of that name, or nothing if there is no value to choose
 
     Example context (json):
-    {"optional": false, "ruler": true, "goal": {"name": "goal", "label": "I aim for"},
-     "expected": {"name": "expected", "label": "I expect"}, "words": false, "min": 0, "max": 100, "step": 1, "pattern": "#%",
-     "wordlist": "{}", "decsep": ".", "marks": [{"text": "0", "at": 0}, {"text": "50", "at": 50}, {"text": "100", "at": 100}]}
+    {"optional": false, "hasnotes": true, "notes": [{"text": "Solve two old exams first.", "quiz": "Week 2", "date": "3 March"}], "ruler": false}
 }}
+{{#hasnotes}}
+    <div class="prediction-notes mb-3">
+        <h4 class="h6 mb-1">{{#str}}yournote, quizaccess_prediction{{/str}}</h4>
+        {{#notes}}
+            <blockquote class="prediction-note mb-2">
+                <p class="mb-0 text-break">{{{text}}}</p>
+                <small class="text-body-secondary">{{quiz}}, {{date}}</small>
+            </blockquote>
+        {{/notes}}
+    </div>
+{{/hasnotes}}
 <p class="prediction-start">{{#str}}startintro, quizaccess_prediction{{/str}}{{#optional}} {{#str}}startoptional, quizaccess_prediction{{/str}}{{/optional}}</p>
 {{#ruler}}
-<div class="prediction-ruler{{#words}} prediction-words{{/words}}" data-region="prediction-ruler" data-pattern="{{pattern}}"
-    data-words="{{wordlist}}" data-decsep="{{decsep}}" data-max="{{max}}" hidden>
-    {{#goal}}
-        <div class="prediction-slot" data-slot="prediction_{{name}}"></div>
-        <input type="range" class="prediction-pin prediction-goal" data-for="prediction_{{name}}" aria-label="{{label}}"
-            min="{{min}}" max="{{max}}" step="{{step}}">
-    {{/goal}}
-    <div class="prediction-scale" aria-hidden="true">
-        {{#marks}}<span class="prediction-mark" style="inset-inline-start: {{at}}%">{{text}}</span>{{/marks}}
-    </div>
-    {{#expected}}
-        <input type="range" class="prediction-pin prediction-expected" data-for="prediction_{{name}}" aria-label="{{label}}"
-            min="{{min}}" max="{{max}}" step="{{step}}">
-        <div class="prediction-slot" data-slot="prediction_{{name}}"></div>
-    {{/expected}}
-</div>
+    {{> quizaccess_prediction/ruler }}
 {{/ruler}}

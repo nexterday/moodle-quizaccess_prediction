@@ -16,9 +16,11 @@
 
 namespace quizaccess_prediction;
 
+use core\hook\output\before_http_headers;
 use mod_quiz\hook\attempt_state_changed;
 use mod_quiz\quiz_attempt;
 use quizaccess_prediction\local\entries;
+use quizaccess_prediction\local\second_guess;
 
 /**
  * Reacts to hooks of Moodle.
@@ -47,6 +49,36 @@ class hook_callbacks {
         $starts = !$before || $before->state === quiz_attempt::NOT_STARTED;
         if ($starts && $after->state === quiz_attempt::IN_PROGRESS) {
             entries::bind($after);
+        }
+    }
+
+    /**
+     * Puts the second guess before the pages that can show the result: the review and the start page of the quiz.
+     *
+     * @param before_http_headers $hook
+     */
+    public static function before_http_headers(before_http_headers $hook): void {
+        global $PAGE, $USER;
+        $review = $PAGE->pagetype === 'mod-quiz-review';
+        if (!$review && $PAGE->pagetype !== 'mod-quiz-view') {
+            return;
+        }
+        if (!$PAGE->cm || $PAGE->cm->modname !== 'quiz' || !isloggedin() || isguestuser()) {
+            return;
+        }
+        $attemptid = $review ? optional_param('attempt', 0, PARAM_INT) : 0;
+        if ($review && !$attemptid) {
+            return;
+        }
+        $entry = second_guess::find((object)['id' => $PAGE->cm->instance], $attemptid);
+        if ($entry) {
+            redirect(new \moodle_url('/mod/quiz/accessrule/prediction/after.php', [
+                'attempt' => $entry->attemptid, 'review' => (int)$review,
+            ]));
+        }
+        if (!$review) {
+            // The start page lists the marks of all attempts.
+            second_guess::note_seen((int)$USER->id, (int)$PAGE->course->id);
         }
     }
 }

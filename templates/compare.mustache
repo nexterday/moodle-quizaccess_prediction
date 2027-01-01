@@ -1,0 +1,82 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template quizaccess_prediction/compare
+
+    Guess and result of one attempt.
+
+    @package    quizaccess_prediction
+    @copyright  2027 Nexterday {@link https://github.com/nexterday}
+    @author     Nexterday
+    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Context variables required for this template:
+    * number - of the attempt
+    * waiting - the result is not shown to this person now
+    * skipped - nothing was entered that can be compared
+    * headline, goalline - sentences about the difference, can be empty
+    * hasrows, rows - name, label, value
+    * ruler - see the template "shown"
+    * hasprep, prep - label (HTML, already cleaned)
+    * hassections, sections - name (HTML, already cleaned), expected, result, sentence
+    * note - the form for the note (HTML), or nothing
+    * quizurl
+
+    Example context (json):
+    {"number": 1, "waiting": false, "skipped": false, "headline": "6 points better than you expected.", "goalline": "13 points below your goal.",
+     "hasrows": true, "rows": [{"name": "expected", "label": "You expected", "value": "66%"}, {"name": "result", "label": "Your result", "value": "72%"}],
+     "ruler": {"marks": [{"text": "0", "at": 0}, {"text": "100", "at": 100}], "expected": {"at": 66, "text": "66%"}, "result": {"at": 72, "text": "72%"} },
+     "hasprep": true, "prep": [{"label": "Solved exercises"}], "hassections": true,
+     "sections": [{"name": "Calculating", "expected": "80%", "result": "70%", "sentence": "10 points lower than you expected."}],
+     "note": "", "quizurl": "#"}
+}}
+<p class="text-body-secondary mb-1">{{#str}}compareattempt, quizaccess_prediction, {{number}}{{/str}}</p>
+<h3>{{#headline}}{{headline}}{{/headline}}{{^headline}}{{#str}}compareheading, quizaccess_prediction{{/str}}{{/headline}}</h3>
+{{#goalline}}<p class="lead">{{goalline}}</p>{{/goalline}}
+{{#waiting}}<p>{{#str}}comparewaiting, quizaccess_prediction{{/str}}</p>{{/waiting}}
+{{#skipped}}<p>{{#str}}compareskipped, quizaccess_prediction{{/str}}</p>{{/skipped}}
+{{#hasrows}}
+    {{#ruler}}{{> quizaccess_prediction/shown }}{{/ruler}}
+    <dl class="prediction-legend">
+        {{#rows}}
+            <div>
+                <dt><span class="prediction-key prediction-key-{{name}}" aria-hidden="true"></span>{{label}}</dt>
+                <dd>{{value}}</dd>
+            </div>
+        {{/rows}}
+    </dl>
+{{/hasrows}}
+{{#hassections}}
+    <h4>{{#str}}comparesections, quizaccess_prediction{{/str}}</h4>
+    <ul class="list-group prediction-width mb-4">
+        {{#sections}}
+            <li class="list-group-item">
+                <strong class="text-break">{{{name}}}</strong><br>
+                {{#str}}legendexpected, quizaccess_prediction{{/str}}: {{expected}}{{#result}}. {{#str}}legendresult, quizaccess_prediction{{/str}}: {{result}}. {{sentence}}{{/result}}
+            </li>
+        {{/sections}}
+    </ul>
+{{/hassections}}
+{{#hasprep}}
+    <h4>{{#str}}compareprep, quizaccess_prediction{{/str}}</h4>
+    <ul class="mb-4">{{#prep}}<li class="text-break">{{{label}}}</li>{{/prep}}</ul>
+{{/hasprep}}
+{{#note}}
+    <h4 id="prediction-note">{{#str}}noteheading, quizaccess_prediction{{/str}}</h4>
+    <div class="prediction-width">{{{note}}}</div>
+{{/note}}
+<p class="mt-4"><a href="{{quizurl}}">{{#str}}backtoquiz, quizaccess_prediction{{/str}}</a></p>

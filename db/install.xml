@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="mod/quiz/accessrule/prediction/db" VERSION="2027010101" COMMENT="XMLDB file for quizaccess_prediction"
+<XMLDB PATH="mod/quiz/accessrule/prediction/db" VERSION="2027010102" COMMENT="XMLDB file for quizaccess_prediction"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="../../../../../lib/xmldb/xmldb.xsd">
   <TABLES>
@@ -23,6 +23,9 @@
         <FIELD NAME="attemptid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="0: waits for the attempt to start"/>
         <FIELD NAME="goal" TYPE="number" LENGTH="8" DECIMALS="5" NOTNULL="false" SEQUENCE="false" COMMENT="Percent"/>
         <FIELD NAME="expected" TYPE="number" LENGTH="8" DECIMALS="5" NOTNULL="false" SEQUENCE="false" COMMENT="Percent"/>
+        <FIELD NAME="expectedafter" TYPE="number" LENGTH="8" DECIMALS="5" NOTNULL="false" SEQUENCE="false" COMMENT="Percent, second guess after handing in"/>
+        <FIELD NAME="afterdone" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="The second question was answered or declined"/>
+        <FIELD NAME="timeseen" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="When the result was first seen, kept only where it decides about the second question"/>
         <FIELD NAME="skipped" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Would rather not say"/>
         <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
       </FIELDS>
@@ -57,6 +60,23 @@
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
         <KEY NAME="entryid" TYPE="foreign" FIELDS="entryid" REFTABLE="quizaccess_prediction_entry" REFFIELDS="id"/>
       </KEYS>
+    </TABLE>
+    <TABLE NAME="quizaccess_prediction_note" COMMENT="What a person has written after an attempt">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="entryid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="note" TYPE="text" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="shared" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Teachers can read it"/>
+        <FIELD NAME="targetquizid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="-1" SEQUENCE="false" COMMENT="Comes back before this quiz; 0: next attempt of the same one, -1: never"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="entryid" TYPE="foreign-unique" FIELDS="entryid" REFTABLE="quizaccess_prediction_entry" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="targetquizid" UNIQUE="false" FIELDS="targetquizid"/>
+      </INDEXES>
     </TABLE>
     <TABLE NAME="quizaccess_prediction_preset" COMMENT="Ready-made settings of the site">
       <FIELDS>

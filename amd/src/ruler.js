@@ -97,6 +97,11 @@ export const init = async() => {
         const handles = [...ruler.querySelectorAll('input[type="range"]')];
         handles.forEach(handle => start(ruler, handle, unset));
         const skip = ruler.closest('form').elements.prediction_skip;
+        if (skip.type !== 'checkbox') {
+            // After the quiz it is a button, which sends the form at once.
+            ruler.hidden = false;
+            return;
+        }
         const lock = () => handles.forEach(handle => {
             handle.disabled = skip.checked;
         });
