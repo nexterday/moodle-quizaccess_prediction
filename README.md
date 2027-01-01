@@ -69,7 +69,7 @@ Version 1.0.0 passes 95 unit tests with 461 checks on Moodle 5.0 and 5.3, each o
 
 | | |
 | --- | --- |
-| Checks | [Runs on GitHub](https://github.com/nexterday/moodle-quizaccess_prediction/actions/workflows/ci.yml) |
-| Release | [Releases](https://github.com/nexterday/moodle-quizaccess_prediction/releases), [changes](CHANGELOG.md) |
+| Checks | [![Result of the latest checks](https://img.shields.io/github/actions/workflow/status/nexterday/moodle-quizaccess_prediction/ci.yml?branch=main&style=flat-square&label=&color=57534c)](https://github.com/nexterday/moodle-quizaccess_prediction/actions/workflows/ci.yml) |
+| Release | [![Latest release](https://img.shields.io/github/v/release/nexterday/moodle-quizaccess_prediction?include_prereleases&style=flat-square&label=&color=57534c)](https://github.com/nexterday/moodle-quizaccess_prediction/releases), [changes](CHANGELOG.md) |
 | Moodle | 5.0, 5.1, 5.2, 5.3 |
 | Licence | [GPL 3.0 or later](LICENSE), copyright 2027 Nexterday. Use at your own risk. |
