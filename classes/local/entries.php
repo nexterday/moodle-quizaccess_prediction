@@ -1,0 +1,159 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+namespace quizaccess_prediction\local;
+
+/**
+ * Stores what people have entered and ties it to their attempts.
+ *
+ * An entry is written when the start form has been accepted, before the attempt exists. Until then it waits with the
+ * attempt number 0. There is at most one waiting entry for a person and a quiz.
+ *
+ * @package    quizaccess_prediction
+ * @copyright  2027 Nexterday {@link https://github.com/nexterday}
+ * @author     Nexterday
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+final class entries {
+    /** @var int Attempt number of an entry that waits for its attempt. */
+    private const WAITING = 0;
+    /** @var int Seconds after which a waiting entry is taken as left over from a start that failed. */
+    private const WAIT = 900;
+
+    /**
+     * Keeps an answer until the attempt starts. A later answer replaces an earlier one.
+     *
+     * @param int $quizid
+     * @param int $userid
+     * @param answer $answer
+     */
+    public static function wait(int $quizid, int $userid, answer $answer): void {
+        global $DB;
+        $key = ['quizid' => $quizid, 'userid' => $userid, 'attemptid' => self::WAITING];
+        $row = (object)($key + [
+            'goal' => $answer->goal,
+            'expected' => $answer->expected,
+            'skipped' => (int)$answer->skipped,
+            'timecreated' => \core\di::get(\core\clock::class)->time(),
+        ]);
+        $row->id = $DB->get_field('quizaccess_prediction_entry', 'id', $key);
+        if (!$row->id) {
+            try {
+                unset($row->id);
+                $DB->insert_record('quizaccess_prediction_entry', $row);
+                return;
+            } catch (\dml_write_exception $e) {
+                // A second click was faster. Its row is replaced below.
+                $row->id = $DB->get_field('quizaccess_prediction_entry', 'id', $key, MUST_EXIST);
+            }
+        }
+        $DB->update_record('quizaccess_prediction_entry', $row);
+    }
+
+    /**
+     * Ties the waiting entry of a person to the attempt that starts.
+     *
+     * @param \stdClass $attempt row of quiz_attempts
+     */
+    public static function bind(\stdClass $attempt): void {
+        global $DB;
+        $key = ['quizid' => $attempt->quiz, 'userid' => $attempt->userid];
+        $row = $DB->get_record('quizaccess_prediction_entry', $key + ['attemptid' => self::WAITING]);
+        if (!$row) {
+            return;
+        }
+        if ($row->timecreated < \core\di::get(\core\clock::class)->time() - self::WAIT) {
+            self::delete_rows('id = :id', ['id' => $row->id]);
+            return;
+        }
+        if ($attempt->preview) {
+            // Core does not tell rules when it deletes a preview, and it has just deleted the one before.
+            self::delete_orphans('quizid = :quizid AND userid = :userid', $key);
+        }
+        $DB->set_field('quizaccess_prediction_entry', 'attemptid', $attempt->id, ['id' => $row->id]);
+    }
+
+    /**
+     * The entry of an attempt.
+     *
+     * @param int $attemptid
+     * @return \stdClass|null
+     */
+    public static function for_attempt(int $attemptid): ?\stdClass {
+        global $DB;
+        return $DB->get_record('quizaccess_prediction_entry', ['attemptid' => $attemptid]) ?: null;
+    }
+
+    /**
+     * Deletes the entry of an attempt.
+     *
+     * @param int $attemptid
+     */
+    public static function delete_for_attempt(int $attemptid): void {
+        self::delete_rows('attemptid = :attemptid', ['attemptid' => $attemptid]);
+    }
+
+    /**
+     * Deletes the entries of a quiz.
+     *
+     * @param int $quizid
+     * @param int[]|null $userids only these people, null for everybody
+     */
+    public static function delete_for_quiz(int $quizid, ?array $userids = null): void {
+        global $DB;
+        $where = 'quizid = :quizid';
+        $params = ['quizid' => $quizid];
+        if ($userids !== null) {
+            [$in, $inparams] = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED, 'u', true, 0);
+            $where .= " AND userid $in";
+            $params += $inparams;
+        }
+        self::delete_rows($where, $params);
+    }
+
+    /**
+     * Deletes the entries of a course whose attempts are gone.
+     *
+     * @param int $courseid
+     */
+    public static function delete_orphans_in_course(int $courseid): void {
+        self::delete_orphans('quizid IN (SELECT id FROM {quiz} WHERE course = :courseid)', ['courseid' => $courseid]);
+    }
+
+    /**
+     * Deletes entries whose attempt does not exist any more. Waiting ones stay.
+     *
+     * @param string $where
+     * @param array $params
+     */
+    private static function delete_orphans(string $where, array $params): void {
+        self::delete_rows(
+            "$where AND attemptid <> :waiting AND attemptid NOT IN (SELECT id FROM {quiz_attempts})",
+            $params + ['waiting' => self::WAITING]
+        );
+    }
+
+    /**
+     * Deletes entries with everything that hangs on them.
+     *
+     * @param string $where
+     * @param array $params
+     */
+    private static function delete_rows(string $where, array $params): void {
+        global $DB;
+        $DB->delete_records_select('quizaccess_prediction_entry', $where, $params);
+    }
+}
